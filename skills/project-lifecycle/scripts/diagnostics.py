@@ -65,7 +65,8 @@ def probe_binary(name):
     if completed.returncode:
         result['state'] = 'FAILED'
         return result
-    match = re.search(r'\b\d+\.\d+(?:\.\d+)?(?:[-+][0-9A-Za-z.]+)?\b', completed.stdout[:2048])
+    match = re.search(r'\b\d+\.\d+(?:\.[0-9A-Za-z]+)*(?:[-+][0-9A-Za-z.]+)?\b',
+                      completed.stdout[:2048])
     result['state'] = 'INVOKED' if match else 'INVOKED_VERSION_UNKNOWN'
     result['version'] = match.group(0) if match else None
     return result

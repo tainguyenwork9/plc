@@ -44,6 +44,10 @@ class DoctorTest(unittest.TestCase):
         self.assertEqual(found['state'], 'INVOKED')
         self.assertEqual(found['version'], '0.9.126')
         self.assertEqual(run.call_args.args[0], ['/tmp/graphify', '--version'])
+        dev = subprocess.CompletedProcess(['specify', 'version'], 0, 'CLI Version 1.4.8.dev0\nPython 3.11.18\n')
+        with patch.object(module.shutil, 'which', return_value='/tmp/specify'), \
+             patch.object(module.subprocess, 'run', return_value=dev):
+            self.assertEqual(module.probe_binary('spec-kit')['version'], '1.4.8.dev0')
         result = subprocess.CompletedProcess(['graphify', '--version'], 1, '')
         with patch.object(module.shutil, 'which', return_value='/tmp/graphify'), \
              patch.object(module.subprocess, 'run', return_value=result):
