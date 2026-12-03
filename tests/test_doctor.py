@@ -143,6 +143,14 @@ class DoctorTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "capabilities: graphify"):
                 module.lock()
 
+    def test_lock_rejects_non_object_json(self):
+        module = self.diagnostics_module()
+        altered = self.root / "upstreams.lock.json"
+        altered.write_text("[]", encoding="utf-8")
+        with patch.object(module, "LOCK", altered):
+            with self.assertRaisesRegex(ValueError, "Invalid upstream lock schema"):
+                module.lock()
+
     def test_doctor_reports_missing_install_and_never_calls_it_verified(self):
         result = self.call("doctor", "--host", "codex", "--scope", "project")
         self.assertNotEqual(result.returncode, 0)
@@ -177,6 +185,15 @@ class DoctorTest(unittest.TestCase):
         result = self.call("integrations")
         self.assertEqual(result.returncode, 1)
         self.assertIn("ERROR:", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+
+    def test_non_object_project_integration_state_has_controlled_error(self):
+        path = self.root / ".plc/integrations.json"
+        path.parent.mkdir()
+        path.write_text("[]", encoding="utf-8")
+        result = self.call("integrations")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("Invalid project integration state", result.stderr)
         self.assertNotIn("Traceback", result.stderr)
 
 

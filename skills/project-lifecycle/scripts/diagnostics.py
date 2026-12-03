@@ -18,7 +18,12 @@ VERSION_ARGS = {"spec-kit": ["version"], "graphify": ["--version"]}
 
 def lock():
     value = json.loads(LOCK.read_text(encoding="utf-8"))
-    if value.get("schema") != 1 or set(value.get("upstreams", {})) != NAMES:
+    if (
+        not isinstance(value, dict)
+        or value.get("schema") != 1
+        or not isinstance(value.get("upstreams"), dict)
+        or set(value["upstreams"]) != NAMES
+    ):
         raise ValueError("Invalid upstream lock schema or names")
     for name, item in value["upstreams"].items():
         if not isinstance(item, dict) or not re.fullmatch(
@@ -55,7 +60,7 @@ def integrations(root):
     path = root / ".plc/integrations.json"
     if path.is_file():
         value = json.loads(path.read_text(encoding="utf-8"))
-        if not isinstance(value.get("tools"), dict):
+        if not isinstance(value, dict) or not isinstance(value.get("tools"), dict):
             raise ValueError("Invalid project integration state")
         observed = value["tools"]
         if any(not isinstance(item, dict) for item in observed.values()):
