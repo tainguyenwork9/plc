@@ -333,9 +333,11 @@ module.update(pathlib.Path(sys.argv[2]), 'codex', 'project')
         self.assertTrue((backup / "SKILL.md").is_file())
 
     def test_interactive_install_decline_does_not_write(self):
+        if sys.platform == "win32":
+            self.root = Path(str(self.root).upper())
         result = self.run_cli("install", "--interactive", input_text="n\n")
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn(str(self.root), result.stdout)
+        self.assertIn(str(self.root.resolve()), result.stdout)
         self.assertEqual(list(self.root.iterdir()), [])
 
     def test_interactive_install_accepts_explicit_yes(self):
