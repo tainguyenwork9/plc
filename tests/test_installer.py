@@ -100,7 +100,7 @@ class InstallerTest(unittest.TestCase):
         module.install(self.root, 'codex', 'project')
         target = self.root / '.agents/skills/project-lifecycle'
         original = (target / 'SKILL.md').read_bytes()
-        with patch.object(module, 'install', side_effect=OSError('simulated write failure')):
+        with patch.object(module, 'promote', side_effect=OSError('simulated promotion failure')):
             with self.assertRaises(OSError):
                 module.update(self.root, 'codex', 'project')
         self.assertEqual((target / 'SKILL.md').read_bytes(), original)
@@ -168,6 +168,36 @@ class InstallerTest(unittest.TestCase):
         )
         self.assertNotEqual(result.returncode, 0)
         self.assertFalse(missing.exists())
+
+    def test_interrupted_update_restores_backup_on_next_update(self):
+        self.assertEqual(self.run_cli('install').returncode, 0)
+        target = self.root / '.agents/skills/project-lifecycle'
+        backup = target.with_name('project-lifecycle.backup')
+        original = (target / 'SKILL.md').read_bytes()
+        target.rename(backup)  # State after interruption between old rename and promotion.
+        result = self.run_cli('update')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual((target / 'SKILL.md').read_bytes(), original)
+        self.assertFalse(backup.exists())
+
+    def test_stale_staging_directory_is_preserved(self):
+        staging = self.root / '.agents/skills/project-lifecycle.staging'
+        staging.mkdir(parents=True)
+        (staging / 'my-file.txt').write_text('keep')
+        result = self.run_cli('install')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual((staging / 'my-file.txt').read_text(), 'keep')
+        self.assertFalse(staging.with_name('project-lifecycle').exists())
+
+    def test_install_refuses_interrupted_update_backup(self):
+        self.assertEqual(self.run_cli('install').returncode, 0)
+        target = self.root / '.agents/skills/project-lifecycle'
+        backup = target.with_name('project-lifecycle.backup')
+        target.rename(backup)
+        result = self.run_cli('install')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertFalse(target.exists())
+        self.assertTrue((backup / 'SKILL.md').is_file())
 
 
 if __name__ == '__main__':

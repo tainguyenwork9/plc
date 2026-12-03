@@ -103,8 +103,47 @@ def version_key(value):
         raise ValueError(f'Invalid installed version: {value}') from None
 
 
+def staging_path(target):
+    return target.with_name(target.name + '.staging')
+
+
+def write_package(stage, files):
+    if stage.exists() or stage.is_symlink():
+        raise ValueError(f'Staging directory already exists; inspect it: {stage}')
+    created = []
+    stage.mkdir(parents=True, exist_ok=False)
+    try:
+        for name, data in files.items():
+            path = stage / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            with path.open('xb') as handle:
+                created.append(path)
+                handle.write(data)
+        inventory = {'schema': 1, 'version': VERSION,
+                     'files': {name: digest(data) for name, data in files.items()}}
+        with inventory_path(stage).open('x', encoding='utf-8') as handle:
+            created.append(inventory_path(stage))
+            json.dump(inventory, handle, indent=2)
+        verify_owned(stage, inventory)
+        verify_tree(stage, inventory)
+    except Exception:
+        for path in reversed(created):
+            path.unlink(missing_ok=True)
+        for folder in sorted((p for p in stage.rglob('*') if p.is_dir()), key=lambda p: len(p.parts), reverse=True):
+            folder.rmdir()
+        stage.rmdir()
+        raise
+
+
+def promote(stage, target):
+    stage.rename(target)
+
+
 def install(root, host, scope, dry_run=False):
     target = destination(root, host, scope)
+    backup = target.with_name(target.name + '.backup')
+    if not target.exists() and (backup.exists() or backup.is_symlink()):
+        raise ValueError(f'Previous backup exists without active installation; run update to recover: {backup}')
     files = source_files()
     if target.exists():
         previous = load_inventory(target)
@@ -117,31 +156,22 @@ def install(root, host, scope, dry_run=False):
     print(('DRY RUN' if dry_run else 'INSTALL'), target, len(files), 'files')
     if dry_run:
         return
-    created = []
-    try:
-        target.mkdir(parents=True, exist_ok=False)
-        for name, data in files.items():
-            path = target / name
-            path.parent.mkdir(parents=True, exist_ok=True)
-            with path.open('xb') as handle:
-                handle.write(data)
-            created.append(path)
-        inventory = {'schema': 1, 'version': VERSION,
-                     'files': {name: digest(data) for name, data in files.items()}}
-        with inventory_path(target).open('x', encoding='utf-8') as handle:
-            json.dump(inventory, handle, indent=2)
-    except Exception:
-        for path in reversed(created):
-            path.unlink(missing_ok=True)
-        if target.exists():
-            for folder in sorted((p for p in target.rglob('*') if p.is_dir()), key=lambda p: len(p.parts), reverse=True):
-                folder.rmdir()
-            target.rmdir()
-        raise
+    stage = staging_path(target)
+    write_package(stage, files)
+    promote(stage, target)
 
 
 def update(root, host, scope, dry_run=False):
     target = destination(root, host, scope)
+    backup = target.with_name(target.name + '.backup')
+    if not target.exists() and backup.exists():
+        previous = load_inventory(backup)
+        verify_owned(backup, previous)
+        verify_tree(backup, previous)
+        if dry_run:
+            raise ValueError(f'Interrupted update; backup can be restored: {backup}')
+        backup.rename(target)
+        raise ValueError(f'Interrupted update recovered previous installation: {target}; retry after inspecting staging')
     previous = load_inventory(target)
     verify_owned(target, previous)
     verify_tree(target, previous)
@@ -152,15 +182,14 @@ def update(root, host, scope, dry_run=False):
     print(('DRY RUN' if dry_run else 'UPDATE'), target, 'changed:', len(changed))
     if dry_run:
         return
-    backup = target.with_name(target.name + '.backup')
     if backup.exists() or backup.is_symlink():
         raise ValueError(f'Backup already exists: {backup}')
+    stage = staging_path(target)
+    write_package(stage, files)
     target.rename(backup)
     try:
-        install(root, host, scope)
+        promote(stage, target)
     except Exception:
-        if target.exists():
-            raise ValueError(f'Update failed; inspect partial target and backup: {target}, {backup}')
         backup.rename(target)
         raise
 

@@ -7,6 +7,7 @@
 - Added Python-based managed install, dry-run, update backup and guarded uninstall for Codex/Claude skill directories, plus thin PowerShell/POSIX wrappers.
 - Added behavior tests. Host activation, all-platform validation and release acceptance remain pending.
 - Added pinned upstream source snapshot, read-only doctor/integrations/version commands, and a three-OS CI workflow (not yet observed running).
+- Stage and verify installation before promotion; detect a stale staging directory and restore an interrupted update's backup on the next update call.
 
 ## 1.0.0
 

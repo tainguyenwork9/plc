@@ -9,7 +9,7 @@ Baseline: `fce1269` plus uncommitted development changes. Evidence: [local test 
 | FR-003 / AC-003 | T-003 | `installer.py:install` | `test_dry_run_does_not_write` PASS |
 | FR-004 / AC-004 | T-002 | `installer.py:install` | `test_conflicting_skill_is_preserved` PASS |
 | FR-005 / AC-005 | T-003 | `installer.py:install` | `test_install_repeat_and_uninstall_preserve_other_skill` PASS |
-| FR-006 / AC-006 | T-003 | `installer.py:install/update` | `test_update_restores_original_after_install_failure` PASS (injected exception); abrupt termination NOT_RUN |
+| FR-006 / AC-006 | T-003 | `installer.py:install/update` | `test_update_restores_original_after_install_failure`, `test_interrupted_update_restores_backup_on_next_update`, `test_stale_staging_directory_is_preserved`, `test_install_refuses_interrupted_update_backup` PASS; actual process kill NOT_RUN |
 | FR-007 / AC-007 | T-004 | `installer.py:update` | `test_update_keeps_backup_and_uninstall_keeps_backup`, `test_update_refuses_unmanaged_file_without_moving_it` PASS; downgrade test pending |
 | FR-008 / AC-008 | T-004 | `installer.py:uninstall` | `test_modified_owned_file_survives_uninstall`, `test_uninstall_refuses_empty_unmanaged_directory_before_deleting`, `test_uninstall_refuses_symlinked_subdirectory` (Windows junction fallback) PASS |
 | FR-009 / AC-009 | T-001, T-005 | `upstreams.lock.json`, `diagnostics.py` | `test_integrations_report_five_pinned_sources_without_native_claim` PASS; upstream activation NOT_RUN |
