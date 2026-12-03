@@ -1,4 +1,6 @@
-# Project Lifecycle (PLC) v1.0.0
+# Project Lifecycle (PLC)
+
+Phiên bản phát hành gần nhất: v1.0.0. Bản v1.1.0 trong workspace đang phát triển, chưa đạt release gate. Xem [CHANGELOG.md](CHANGELOG.md), [docs/QUICKSTART.md](docs/QUICKSTART.md), [docs/INSTALLATION.md](docs/INSTALLATION.md) và [HANDOFF.md](HANDOFF.md) để biết trạng thái thực tế. English: [README.en.md](README.en.md).
 Bộ skill điều phối phát triển phần mềm bằng AI, độc lập công nghệ. Ngôn ngữ tài liệu mặc định: tiếng Việt; định danh, code, API giữ theo dự án.
 
 ## Bắt đầu trên Windows / PowerShell

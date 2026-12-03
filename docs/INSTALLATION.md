@@ -1,0 +1,14 @@
+# PLC installation (development build)
+
+Requires Python 3.11+; no administrator rights or network download. From this checkout, choose one supported target: `codex` (project `.agents/skills`) or `claude` (project `.claude/skills`). Other hosts are not yet verified.
+
+```powershell
+python skills/project-lifecycle/scripts/plc.py install --host codex --scope project --root . --dry-run
+python skills/project-lifecycle/scripts/plc.py install --host codex --scope project --root .
+```
+
+On Linux/macOS, `sh install.sh --host codex --scope project --root . --dry-run` uses the same core. On Windows, `./install.ps1` is an optional wrapper if the local PowerShell policy permits scripts. Use the direct Python command when scripts are blocked; do not change global execution policy. `--scope user` targets the current user's home directory and requires explicit selection. Do not run a real user-scope installation until you have reviewed the destination.
+
+An existing unowned `project-lifecycle` skill is preserved and install exits nonzero. Repeating the same install reports `ALREADY INSTALLED`. Installation copies PLC only. The five upstreams need separate review and installation through their official channels; see `docs/audit/UPSTREAM_CAPABILITIES.md`. File installation alone does not verify agent activation.
+
+Update: `python skills/project-lifecycle/scripts/plc.py update --host codex --scope project --root . --dry-run`, then remove `--dry-run` after reviewing changes. A successful update keeps `project-lifecycle.backup`; inspect it before deleting it manually. The update command refuses a preexisting backup or modified managed files. This build does not yet provide full host activation checks or release-grade rollback validation.
