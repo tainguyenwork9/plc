@@ -2,6 +2,7 @@ import json
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -206,6 +207,45 @@ class InstallerTest(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertEqual((target / 'SKILL.md').read_bytes(), original)
         self.assertFalse(backup.exists())
+
+    def test_killed_update_restores_previous_installation(self):
+        self.assertEqual(self.run_cli('install').returncode, 0)
+        target = self.root / '.agents/skills/project-lifecycle'
+        original = (target / 'SKILL.md').read_bytes()
+        marker = self.root / 'promotion-started'
+        code = """
+import importlib.util, pathlib, sys, time
+spec = importlib.util.spec_from_file_location('installer_under_test', sys.argv[1])
+module = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(module)
+def pause(stage, target):
+    pathlib.Path(sys.argv[3]).write_text('ready')
+    time.sleep(30)
+module.promote = pause
+module.update(pathlib.Path(sys.argv[2]), 'codex', 'project')
+"""
+        child = subprocess.Popen(
+            [sys.executable, '-c', code, str(INSTALLER), str(self.root), str(marker)],
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+        )
+        try:
+            deadline = time.monotonic() + 8
+            while not marker.exists() and child.poll() is None and time.monotonic() < deadline:
+                time.sleep(0.05)
+            self.assertTrue(marker.exists(), f'update did not reach promotion: {child.poll()}')
+        finally:
+            if child.poll() is None:
+                child.kill()
+            child.communicate(timeout=5)
+        backup = target.with_name('project-lifecycle.backup')
+        self.assertFalse(target.exists())
+        self.assertTrue((backup / 'SKILL.md').is_file())
+        recovered = self.run_cli('update')
+        self.assertNotEqual(recovered.returncode, 0)
+        self.assertIn('recovered previous installation', recovered.stderr)
+        self.assertEqual((target / 'SKILL.md').read_bytes(), original)
+        self.assertFalse(backup.exists())
+        self.assertTrue(target.with_name('project-lifecycle.staging').is_dir())
 
     def test_stale_staging_directory_is_preserved(self):
         staging = self.root / '.agents/skills/project-lifecycle.staging'
