@@ -140,6 +140,19 @@ class DoctorTest(unittest.TestCase):
         self.assertIn("FILES_OK", result.stdout)
         self.assertIn("NOT_VERIFIED", result.stdout)
 
+    def test_doctor_rejects_unmanaged_file_inside_installation(self):
+        self.assertEqual(
+            self.call("install", "--host", "codex", "--scope", "project").returncode,
+            0,
+        )
+        target = self.root / ".agents/skills/project-lifecycle"
+        (target / "personal.txt").write_text("keep", encoding="utf-8")
+        result = self.call("doctor", "--host", "codex", "--scope", "project")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("NOT_INSTALLED_OR_INVALID", result.stdout)
+        self.assertNotIn("PLC FILES_OK", result.stdout)
+        self.assertEqual((target / "personal.txt").read_text(encoding="utf-8"), "keep")
+
     def test_malformed_project_integration_state_has_controlled_error(self):
         path = self.root / ".plc/integrations.json"
         path.parent.mkdir()

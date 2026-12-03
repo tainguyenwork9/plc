@@ -7,7 +7,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from installer import VERSION, destination, load_inventory, verify_owned
+from installer import VERSION, destination, load_inventory, verify_owned, verify_tree
 
 
 LOCK = Path(__file__).resolve().parents[1] / "references/upstreams.lock.json"
@@ -115,6 +115,7 @@ def doctor(root, host, scope):
     try:
         inventory = load_inventory(target)
         verify_owned(target, inventory)
+        verify_tree(target, inventory)
         installed = True
         print("PLC FILES_OK", inventory.get("version"))
     except (ValueError, OSError, json.JSONDecodeError) as error:
