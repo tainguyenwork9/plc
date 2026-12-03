@@ -2,10 +2,85 @@
   "schema": 1,
   "snapshot_date": "2026-12-04",
   "upstreams": {
-    "spec-kit": {"source": "https://github.com/github/spec-kit", "revision": "2a559c5e4517902884f021ca1b0d2cbfd6226c09", "license": "MIT", "install": "uv tool install specify-cli --from git+https://github.com/github/spec-kit.git@2a559c5e4517902884f021ca1b0d2cbfd6226c09", "verify": "specify version", "host_compatibility": "Documented multi-agent integration; PLC host smoke untested", "fallback": "PLC feature templates with manual consistency review", "update_policy": "Review release diff and repin immutable revision before upgrade"},
-    "superpowers": {"source": "https://github.com/obra/superpowers", "revision": "22f0b463e7a5e579904dd6211a520321035526f7", "license": "MIT", "install": "Follow host-specific repository installation instructions at pinned revision; review hooks", "verify": "Invoke a read-only skill in a new host session", "host_compatibility": "Host-specific skill/plugin routes documented; PLC smoke untested", "fallback": "Manual design, TDD, review and verification with explicit evidence", "update_policy": "Review skill/hook changes and repin immutable revision before upgrade"},
-    "graphify": {"source": "https://github.com/Graphify-Labs/graphify", "revision": "32836e2b92d7e5e65f709f6d920e4c13af5e59f6", "license": "Apache-2.0 (package metadata; inspect notices)", "install": "Install graphifyy from reviewed immutable source revision using Python >=3.11.5,<3.15", "verify": "graphify --version; graphify install --help", "host_compatibility": "Host install routes documented; PLC smoke untested", "fallback": "Scoped rg/git search with direct source verification", "update_policy": "Review package metadata and repin immutable revision before upgrade"},
-    "unslop": {"source": "https://github.com/heydamir/unslop", "revision": "620163eedb3529d9cd23a3994ed8d287d06f760d", "license": "CC BY 4.0 (review attribution)", "install": "Follow host-specific plugin or skill instructions at pinned revision", "verify": "Invoke an audit-only skill on a UI sample", "host_compatibility": "UI skill routes documented for selected hosts; PLC smoke untested", "fallback": "Manual UI/UX and accessibility review when UI exists", "update_policy": "Review skill and attribution changes before repinning"},
-    "ponytail": {"source": "https://github.com/DietrichGebert/ponytail", "revision": "ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10", "license": "MIT", "install": "Follow host-specific plugin or instruction-only adapter at pinned revision; review hooks", "verify": "Invoke a read-only review in a new host session", "host_compatibility": "Plugin and instruction-only routes documented; PLC smoke untested", "fallback": "Manual reuse and complexity review", "update_policy": "Review hook/adapter changes and repin immutable revision before upgrade"}
+    "spec-kit": {
+      "source": "https://github.com/github/spec-kit",
+      "revision": "2a559c5e4517902884f021ca1b0d2cbfd6226c09",
+      "license": "MIT",
+      "install": "uv tool install specify-cli --from git+https://github.com/github/spec-kit.git@2a559c5e4517902884f021ca1b0d2cbfd6226c09",
+      "verify": "specify version",
+      "host_compatibility": "Documented multi-agent integration; PLC host smoke untested",
+      "fallback": "PLC feature templates with manual consistency review",
+      "update_policy": "Review release diff and repin immutable revision before upgrade",
+      "capabilities": [
+        "constitution",
+        "specification",
+        "planning",
+        "tasks",
+        "consistency review"
+      ]
+    },
+    "superpowers": {
+      "source": "https://github.com/obra/superpowers",
+      "revision": "22f0b463e7a5e579904dd6211a520321035526f7",
+      "license": "MIT",
+      "install": "Follow host-specific repository installation instructions at pinned revision; review hooks",
+      "verify": "Invoke a read-only skill in a new host session",
+      "host_compatibility": "Host-specific skill/plugin routes documented; PLC smoke untested",
+      "fallback": "Manual design, TDD, review and verification with explicit evidence",
+      "update_policy": "Review skill/hook changes and repin immutable revision before upgrade",
+      "capabilities": [
+        "brainstorming",
+        "TDD",
+        "debugging",
+        "code review",
+        "verification"
+      ]
+    },
+    "graphify": {
+      "source": "https://github.com/Graphify-Labs/graphify",
+      "revision": "32836e2b92d7e5e65f709f6d920e4c13af5e59f6",
+      "license": "Apache-2.0 (package metadata; inspect notices)",
+      "install": "Install graphifyy from reviewed immutable source revision using Python >=3.11.5,<3.15",
+      "verify": "graphify --version; graphify install --help",
+      "host_compatibility": "Host install routes documented; PLC smoke untested",
+      "fallback": "Scoped rg/git search with direct source verification",
+      "update_policy": "Review package metadata and repin immutable revision before upgrade",
+      "capabilities": [
+        "codebase graph",
+        "query",
+        "impact analysis",
+        "context recovery"
+      ]
+    },
+    "unslop": {
+      "source": "https://github.com/heydamir/unslop",
+      "revision": "620163eedb3529d9cd23a3994ed8d287d06f760d",
+      "license": "CC BY 4.0 (review attribution)",
+      "install": "Follow host-specific plugin or skill instructions at pinned revision",
+      "verify": "Invoke an audit-only skill on a UI sample",
+      "host_compatibility": "UI skill routes documented for selected hosts; PLC smoke untested",
+      "fallback": "Manual UI/UX and accessibility review when UI exists",
+      "update_policy": "Review skill and attribution changes before repinning",
+      "capabilities": [
+        "UI audit",
+        "design direction",
+        "visual refinement"
+      ]
+    },
+    "ponytail": {
+      "source": "https://github.com/DietrichGebert/ponytail",
+      "revision": "ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10",
+      "license": "MIT",
+      "install": "Follow host-specific plugin or instruction-only adapter at pinned revision; review hooks",
+      "verify": "Invoke a read-only review in a new host session",
+      "host_compatibility": "Plugin and instruction-only routes documented; PLC smoke untested",
+      "fallback": "Manual reuse and complexity review",
+      "update_policy": "Review hook/adapter changes and repin immutable revision before upgrade",
+      "capabilities": [
+        "reuse review",
+        "complexity reduction",
+        "technical debt review"
+      ]
+    }
   }
 }

@@ -36,6 +36,16 @@ def lock():
         ):
             if not isinstance(item.get(field), str) or not item[field].strip():
                 raise ValueError(f"Invalid upstream lock {field}: {name}")
+        capabilities = item.get("capabilities")
+        if (
+            not isinstance(capabilities, list)
+            or not capabilities
+            or any(
+                not isinstance(capability, str) or not capability.strip()
+                for capability in capabilities
+            )
+        ):
+            raise ValueError(f"Invalid upstream lock capabilities: {name}")
     return value["upstreams"]
 
 
@@ -54,6 +64,7 @@ def integrations(root):
         name: {
             **item,
             "status": "NOT_VERIFIED",
+            "reason": "Host activation and pinned source revision are not verified for this project",
             "executable": shutil.which(BINARIES[name]) if name in BINARIES else None,
             "project_record": observed.get(name, {}).get("status", "unchecked"),
         }

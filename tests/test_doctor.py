@@ -125,6 +125,23 @@ class DoctorTest(unittest.TestCase):
         self.assertTrue(all(item["host_compatibility"] for item in data.values()))
         self.assertTrue(all(item["fallback"] for item in data.values()))
         self.assertTrue(all(item["update_policy"] for item in data.values()))
+        self.assertTrue(
+            all(
+                isinstance(item.get("capabilities"), list) and item["capabilities"]
+                for item in data.values()
+            )
+        )
+        self.assertTrue(all(item.get("reason") for item in data.values()))
+
+    def test_lock_rejects_missing_capabilities(self):
+        module = self.diagnostics_module()
+        data = json.loads(module.LOCK.read_text(encoding="utf-8"))
+        del data["upstreams"]["graphify"]["capabilities"]
+        altered = self.root / "upstreams.lock.json"
+        altered.write_text(json.dumps(data), encoding="utf-8")
+        with patch.object(module, "LOCK", altered):
+            with self.assertRaisesRegex(ValueError, "capabilities: graphify"):
+                module.lock()
 
     def test_doctor_reports_missing_install_and_never_calls_it_verified(self):
         result = self.call("doctor", "--host", "codex", "--scope", "project")
