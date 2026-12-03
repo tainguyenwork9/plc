@@ -11,6 +11,7 @@ import importlib.util
 
 SCRIPT = Path(__file__).resolve().parents[1] / 'skills/project-lifecycle/scripts/plc.py'
 INSTALLER = SCRIPT.with_name('installer.py')
+ROOT_LICENSE = SCRIPT.parents[3] / 'LICENSE'
 
 
 class InstallerTest(unittest.TestCase):
@@ -45,6 +46,13 @@ class InstallerTest(unittest.TestCase):
         self.assertEqual(self.run_cli('uninstall').returncode, 0)
         self.assertFalse(skill.exists())
         self.assertEqual(other.read_text(), 'user content')
+
+    def test_installed_skill_contains_repository_license(self):
+        self.assertEqual(self.run_cli('install').returncode, 0)
+        target = self.root / '.agents/skills/project-lifecycle'
+        self.assertEqual((target / 'LICENSE').read_bytes(), ROOT_LICENSE.read_bytes())
+        self.assertEqual(self.run_cli('uninstall').returncode, 0)
+        self.assertFalse(target.exists())
 
     def test_conflicting_skill_is_preserved(self):
         skill = self.root / '.agents/skills/project-lifecycle/SKILL.md'

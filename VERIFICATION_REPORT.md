@@ -4,8 +4,8 @@ Verdict: NOT READY. Tested baseline: local `e5816a8` plus bounded CLI diagnostic
 
 | Test ID | Command / check | Exit | Result | Limit |
 |---|---|---:|---|---|
-| VR-001 | `python3.11 -m unittest discover -s tests -q` | 0 | 41 tests, 0 fail, 0 SKIP (14.831s) | Interactive confirmation, dry-run file listing, junction, edit between verification and uninstall, killed update child, CLI probes and repository validator; local Windows only. |
-| VR-007 | `python -m unittest discover -s tests -q` (Python 3.15.2) | 0 | 41 tests, 0 fail, 0 SKIP (16.270s) | Local Windows only. |
+| VR-001 | `python3.11 -m unittest discover -s tests -q` | 0 | 42 tests, 0 fail, 0 SKIP (15.310s) | Interactive confirmation, dry-run file listing, junction, edit between verification and uninstall, killed update child, CLI probes, repository validator and installed LICENSE equality; local Windows only. |
+| VR-007 | `python -m unittest discover -s tests -q` (Python 3.15.2) | 0 | 42 tests, 0 fail, 0 SKIP (16.882s) | Local Windows only. |
 | VR-002 | `powershell -NoProfile -ExecutionPolicy Bypass -File ./install.ps1 --host codex --scope project --dry-run --root .` | 0 | Dry-run displayed target and file count | Process-local policy bypass; no real host activation. |
 | VR-003 | Git for Windows `sh -n install.sh uninstall.sh` and `sh install.sh --host codex --scope project --root . --dry-run` | 0 | Syntax and dry-run passed | Not a Linux/macOS test. |
 | VR-004 | PowerShell parser of `install.ps1`, `uninstall.ps1` | 0 | Syntax passed | Does not prove all runtime branches. |
