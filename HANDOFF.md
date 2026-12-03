@@ -1,6 +1,6 @@
 # PLC v1.1.0 handoff — 2026-12-04
 
-Current local `main` is `44b78e1`, ahead of `origin/main` by two commits (`849e6a4` audit/spec; `44b78e1` installer/tests). User-facing guides and reports are pending the documentation commit. `.gitignore` excludes generated Python cache. Inspect `git status --short` before edits.
+Current local `main` includes `849e6a4` (audit/spec), `44b78e1` (installer/tests), and `29cc252` (guides/reports), ahead of `origin/main`. Nothing has been pushed. `.gitignore` excludes generated Python cache. Inspect `git status --short` before edits.
 
 Current gate: G3 remains open (`specs/001-universal-installer/checklists/readiness.md`). Installer core and wrappers are a development implementation, not release-ready. No upstream installation, host activation, CI run, release artifact or independent review was performed. The baseline suite ran on Windows with 10/10 passing; the current Python 3.11.18 suite ran 28 tests, 0 failures, 1 SKIP. The skipped symlink test could not create a Windows directory symlink; it is not security PASS evidence. `graphify --version` returned exit 1 (`uv trampoline failed to canonicalize script path`), despite the executable being on PATH. PowerShell default policy blocked `.ps1`; process-local Bypass dry-run passed. POSIX wrapper dry-run and `sh -n` passed under Git for Windows. Linux/macOS NOT_RUN; WSL is not installed.
 
