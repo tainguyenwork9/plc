@@ -1,6 +1,6 @@
 # PLC installation (development build)
 
-Requires Python 3.11+; no administrator rights or network download. From this checkout, choose one supported target: `codex` (project `.agents/skills`) or `claude` (project `.claude/skills`). Other hosts are not yet verified.
+PLC's installer requires Python 3.11+ and only the Python standard library; PLC install does not need uv or network access and does not require administrator rights. From this checkout, choose one supported target: `codex` (project `.agents/skills`) or `claude` (project `.claude/skills`). Other hosts are not yet verified. Upstream dependencies have separate requirements: for example, the locked Graphify release requires Python >=3.11.5,<3.15 and uv or pipx. That restriction applies only if you choose to install Graphify.
 
 ```powershell
 python skills/project-lifecycle/scripts/plc.py install --host codex --scope project --root . --dry-run

@@ -6,7 +6,7 @@ The latest released baseline is v1.0.0. Version 1.1.0 is under development and i
 
 ## Try the development installer
 
-Python 3.11+ is required. In a checkout, preview a project-scoped install:
+Python 3.11+ is required for PLC; it uses only the standard library. Upstream tools are optional and have their own prerequisites (the locked Graphify version requires Python >=3.11.5,<3.15 plus uv or pipx). In a checkout, preview a project-scoped install:
 
 ```text
 python skills/project-lifecycle/scripts/plc.py install --host codex --scope project --root <your-project> --dry-run
