@@ -1,6 +1,8 @@
 """PLC scaffold / structural checker. Not a product verifier."""
 import argparse, json, re, sys
 from pathlib import Path
+from installer import install, uninstall, update
+from diagnostics import VERSION, integrations, doctor
 
 TEMPLATES = Path(__file__).resolve().parent.parent / 'templates'
 TOOLS = {
@@ -100,9 +102,23 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__); sub=parser.add_subparsers(dest='cmd',required=True)
     p=sub.add_parser('init');p.add_argument('--root',default='.');p.add_argument('--profile',choices=PROFILES,default='standard')
     p=sub.add_parser('check');p.add_argument('--root',default='.')
+    for command in ('version', 'integrations'):
+        p=sub.add_parser(command);p.add_argument('--root',default='.')
+    p=sub.add_parser('doctor');p.add_argument('--root',default='.')
+    p.add_argument('--host',required=True);p.add_argument('--scope',choices=('project','user'),default='project')
+    for command in ('install', 'update', 'uninstall'):
+        p=sub.add_parser(command);p.add_argument('--root',default='.')
+        p.add_argument('--host',required=True);p.add_argument('--scope',choices=('project','user'),default='project')
+        p.add_argument('--dry-run',action='store_true')
     args=parser.parse_args(); root=Path(args.root).resolve()
     try:
         if args.cmd=='init': init(root,args.profile);return 0
+        if args.cmd=='version': print(VERSION);return 0
+        if args.cmd=='integrations': print(json.dumps(integrations(root), indent=2));return 0
+        if args.cmd=='doctor': return doctor(root,args.host,args.scope)
+        if args.cmd=='install': install(root,args.host,args.scope,args.dry_run);return 0
+        if args.cmd=='update': update(root,args.host,args.scope,args.dry_run);return 0
+        if args.cmd=='uninstall': uninstall(root,args.host,args.scope,args.dry_run);return 0
         return check(root)
     except (OSError,ValueError) as e:
         print('ERROR:', e,file=sys.stderr);return 1
