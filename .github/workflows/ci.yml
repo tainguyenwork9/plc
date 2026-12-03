@@ -21,6 +21,8 @@ jobs:
         run: python -m compileall -q skills/project-lifecycle/scripts
       - name: Validate pinned integration manifest
         run: python skills/project-lifecycle/scripts/plc.py integrations
+      - name: Validate templates and local documentation links
+        run: python scripts/validate_repository.py
       - name: Validate shell syntax
         if: runner.os != 'Windows'
         run: sh -n install.sh uninstall.sh
