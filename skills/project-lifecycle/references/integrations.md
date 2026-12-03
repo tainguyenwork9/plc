@@ -1,0 +1,32 @@
+# Adapter contracts & installation
+Nguồn upstream xem README ngày 2026-12-04. Không nhúng mã nguồn upstream trong PLC. Cài theo hướng dẫn đúng host, ưu tiên version/tag/commit đã duyệt, kiểm tra giấy phép và hook. Sau cài, mở phiên mới và thử gọi một skill chỉ đọc. Ghi `native`, `fallback`, `not_applicable`, `blocked` cho từng lần dùng, cùng version thực tế; không tự ghi native nếu chỉ đọc prompt. Không tự cập nhật upstream giữa feature. Không tự bật auto-approve, cài hook, hoặc ghi vào user profile khi chưa được quyền.
+
+| Tool | Native capability | PLC interface | Fallback |
+|---|---|---|---|
+| Spec Kit | constitution, specify, clarify, plan, tasks, checklist, analyze, implement, converge (tùy phiên bản) | source of truth spec/plan/tasks; đọc native output | templates + manual trace/audit; ghi fallback |
+| Superpowers | brainstorming, using-git-worktrees, writing-plans, subagent-driven-development, executing-plans, test-driven-development, systematic-debugging, requesting-code-review, verification-before-completion, finishing-a-development-branch | approved design, single executor, fresh evidence | manual TDD/review/check; không giả lập subagent |
+| Graphify | graph build, query, path, explain | impact analysis, context recovery | rg/git grep, read source, dependency tree |
+| Unslop | audit -> design direction -> visual edits | UI audit và thiết kế, khi UI applicable | manual screenshot/visual/UX checklist |
+| Ponytail | minimal solution, reuse, review/audit/debt theo host | simplicity pass trong plan và review | manual reuse/risk/debt review |
+
+## Spec Kit
+Nguồn: https://github.com/github/spec-kit ; https://github.github.com/spec-kit/
+README hiện dùng `uv tool install specify-cli` và `specify init my-project --integration copilot` (ví dụ Copilot). Xác minh `specify init --help` và docs để chọn integration cho host, hoặc tùy chọn existing project; không chạy init mù lên repo đang có code. Với bản đã pin, dùng cú pháp tương ứng. Chat skills hiện minh họa `/speckit-constitution`, `/speckit-specify`, `/speckit-plan`, `/speckit-tasks`, `/speckit-implement`, `/speckit-converge`; bản/host khác có thể dùng dấu chấm hoặc `$`. Kiểm tra danh sách đã cài. Clarify/checklist/analyze theo docs phiên bản. Extension `assess`, `bug` chỉ cài khi cần và được duyệt. Không gọi slash skill như lệnh terminal. Native output giữ nguyên tên/path của phiên bản. Không giả định extension có sẵn. Khi `converge` thêm task, review diff và cập nhật trace trước khi làm tiếp.
+
+## Superpowers
+Nguồn: https://github.com/obra/superpowers
+Cài theo phần installation của host trong README. Claude Code có marketplace/plugin; Codex có hướng dẫn riêng; host chỉ đọc skill dùng đúng thư mục và bootstrap theo docs. Kiểm tra tên skill thật. Brainstorming trước spec khi cần, giữ design note làm tài liệu thảo luận tham chiếu spec. Không ép một workflow đã auto-trigger lặp lại; nếu upstream bắt buộc design file riêng, dùng file ngắn liên kết spec, không tạo nguồn yêu cầu cạnh tranh. `writing-plans` dùng task ID Spec Kit; không tạo backlog mới. Chọn đúng một executor: mặc định native `speckit-implement` nếu tích hợp được Superpowers methodology và task tracking; hoặc Superpowers executing/subagent với adapter thủ công, đồng bộ ID và status có evidence. Nếu mandatory upstream xung đột, dừng scope liên quan và thống nhất workflow; không âm thầm sửa file upstream. Không lặp executor để chứng minh hoàn thành. Native subagent chỉ khi host thật sự có khả năng.
+
+## Graphify
+Nguồn: https://github.com/Graphify-Labs/graphify ; https://docs.graphify.com/
+README: package `graphifyy`, CLI `graphify`; `uv tool install graphifyy`, `graphify install` (hoặc `graphify install --platform codex`); `graphify install --project` khi chọn project scope. Cài bản pin theo package docs. Gọi skill `/graphify .` hoặc `$graphify` tùy host. Kết quả thường `graphify-out/GRAPH_REPORT.md`, `graph.json`, `graph.html`. CLI đã công bố: `graphify query "..."`, `graphify explain "Symbol"`, `graphify path "A" "B"`. Dùng help/skill để kiểm tra options cập nhật, không bịa flags. Giới hạn input: loại secrets, vendor/build/cache, output lớn, dữ liệu khách hàng theo cơ chế ignore của bản cài; kiểm tra danh sách trước khi build. AST local; semantic docs/media có thể dùng model/backend: chỉ dùng khi được phép. Ghi commit + dirty fingerprint + tool version và scope; refresh khi graph stale hoặc đổi kiến trúc, không rebuild trong từng task. Không commit graph tự động; giữ report rút gọn nếu owner muốn. Cạnh `EXTRACTED`/`INFERRED` có độ tin cậy khác nhau, xác minh source cả hai khi quyết định quan trọng.
+
+## Unslop
+Nguồn: https://github.com/heydamir/unslop ; tác giả Damir Sokolovsky (@heydamir), CC BY 4.0. README: Claude Code `claude plugin marketplace add heydamir/unslop` rồi `claude plugin install unslop@heydamir`; Codex có `$skill-installer install https://github.com/heydamir/unslop/tree/main/skills/unslop` hoặc copy skill chính thức; Antigravity dùng skill folder theo README. Dùng `/unslop` hoặc `$unslop` đúng host, yêu cầu audit trước khi edit. Không tự cài Playwright/Chromium hoặc ffmpeg; nếu cần chụp UI thì dùng tool sẵn có hoặc xin quyền. Không tự tạo ảnh trả phí hoặc video quảng bá; không cần cho lifecycle.
+
+## Ponytail
+Nguồn: https://github.com/DietrichGebert/ponytail ; https://ponytail.dev/
+Claude Code README: `/plugin marketplace add DietrichGebert/ponytail` rồi `/plugin install ponytail@ponytail`. Codex có plugin marketplace và hook riêng; host khác có instruction-only adapter. Không overwrite AGENTS.md bằng adapter; merge quy tắc có review. Mode lite/full/ultra/off theo host; ưu tiên full hoặc mặc định đã chọn, không ép ultra. `/ponytail-review`, `/ponytail-audit`, `/ponytail-debt` nếu thực sự có; Codex có namespace riêng. Không tin số liệu benchmark là cam kết dự án. Không bật telemetry/band/import session nếu chưa duyệt. Phần nào đã bị cắt/hoãn ghi debt có lý do, trigger xem lại và test bảo vệ.
+
+## Version lock / smoke
+Ghi repo URL, installed_version, revision nếu xác định được, host, invocation, installation status, scope, smoke result và permissions. Nếu không biết revision ghi null và risk. Production: upstream chưa review/pin hoặc native thiếu bắt buộc -> gate BLOCKED hoặc owner chấp thuận fallback được đánh giá rủi ro; không ghi native. Có thể dùng manifest `.plc/integrations.json` do script tạo. PLC không thực hiện plugin install, không phân phối upstream, không tự kích hoạt external services.

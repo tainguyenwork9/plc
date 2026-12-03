@@ -1,0 +1,8 @@
+# Design / UI & UX
+**Trigger:** feature có UI/CLI interaction hoặc người dùng yêu cầu review. UI không có -> visual Unslop NA có lý do; vẫn review contract/usability của API/CLI nếu liên quan.
+1. Đọc audience, task chính, brand, constraints, existing components, flows, accessibility target. Thu thập screenshots/viewport/device nếu có; không nhận đã nhìn UI khi chỉ đọc CSS. Nếu thiếu render tool ghi BLOCKED cho visual validation.
+2. Greenfield: brainstorming -> design direction có lý do, screen inventory, user flows, wireframe, tokens, components, states, content hierarchy, keyboard/focus, responsive strategy. Unslop chỉ audit bản có thể render hoặc mockup thật, không giả vờ audit màn hình chưa tồn tại.
+3. Existing UI: gọi Unslop audit-only trước, nêu file/screen, severity và rationale; ghi hướng đề xuất. Preserve approved business flow, brand, components. Xin approval trước redesign/behavior change; không thêm gradient, illustration hay animation chỉ vì trend.
+4. Review UX: mục tiêu chính có dễ tìm, action có đúng thứ tự, lỗi có hướng xử lý, destructive confirm, feedback, loading/progress/empty/offline/disabled/success, cancel/back, responsive, keyboard/contrast/text size, localization. Không bỏ label để đẹp. Desktop kiểm tra scaling/window/min size; web/mobile kiểm tra viewport/touch; CLI kiểm tra help/error.
+5. Nếu được phép edit, làm pass nhỏ, tái sử dụng component (Ponytail), không thêm dependency khi không cần. Giữ screenshot before/after cùng viewport; chạy chức năng và accessibility tests phù hợp. Không coi screenshot alone là test chức năng, không nhận WCAG compliance nếu chưa audit.
+6. Output docs/ux.md, design decision, issues, evidence, test mapping. G2 design và G5 visual/functional verification theo scope.

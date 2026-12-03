@@ -1,0 +1,10 @@
+# Evidence [EV-ID]
+Requirement/task/test: [IDs]
+Commit / dirty fingerprint: [TBD]
+Timestamp / operator / environment / cwd: [TBD]
+Command (redact secrets): [TBD]
+Exit code / expected / observed: [TBD]
+Pass / fail / skip / blocked counts (if available): [TBD]
+Raw or sanitized log / artifact path: [TBD]
+Verdict: NOT_RUN
+Limitations / mock vs real / review: [TBD]

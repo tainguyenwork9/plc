@@ -1,0 +1,8 @@
+# Specify / Change
+**Inputs:** approved brief, constitution, feature request, existing spec/behavior. **Outputs:** feature spec, clarification log, acceptance IDs, CR nếu đổi baseline.
+1. Đọc feature specs liên quan và Graphify/source nếu dự án có code. Phân biệt bug (sai behavior đã duyệt), feature mới và change (đổi behavior). Không dùng bug để lách approval.
+2. Dùng brainstorming khi nhu cầu còn mơ hồ; hỏi các unknown tác động lớn, gom quyết định nhỏ; không tự nhận giả định là fact. Chốt scope, actors, domain terms, permissions, pre/postconditions, business rules và dependencies.
+3. Dùng native specify/clarify; giữ `spec.md` canonical. Mỗi story có value, priority, acceptance Given/When/Then hoặc điều kiện đo được. Thêm happy path, alternate/negative/empty/error, retry/cancel, concurrency/idempotency khi liên quan; không bắt mọi feature có tất cả. NFR có metric + workload + env + threshold + measurement, không đặt số tùy tiện; chưa rõ ghi TBD/block.
+4. Tách policy vs implementation; tránh chi tiết stack trong behavioral spec. Define data classification/retention/access khi có dữ liệu. Requirements IDs ổn định, liên kết global NFR, use-case, AC. UI: ghi workflow/outcome, không chỉ ảnh đẹp. API: status/error/permissions; CLI: input/output/exit; jobs: state and recovery.
+5. Native checklist/analyze nếu phù hợp; review trùng lặp, inconsistency, omitted edge cases, measurable acceptance. Không sửa approved requirement khi chưa có CR. Với CR ghi old/new, reason, impact, migration, tests, owner decision, superseded links.
+6. Owner duyệt behavior và acceptance; mark approved, không mark verified. Nếu chưa duyệt chỉ tạo draft. G1.
