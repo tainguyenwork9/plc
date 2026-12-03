@@ -15,6 +15,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
+      - name: Install pinned Python lint tool
+        run: python -m pip install ruff==0.14.6
+      - name: Lint and format Python
+        run: |
+          ruff check skills/project-lifecycle/scripts scripts tests
+          ruff format --check skills/project-lifecycle/scripts scripts tests
       - name: Unit and local integration tests
         run: python -m unittest discover -s tests -v
       - name: Compile Python sources
