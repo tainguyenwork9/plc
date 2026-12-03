@@ -25,4 +25,4 @@ Baseline: v1.0 root commit `fce1269`. Current local code is ahead of origin; see
 
 ## Coverage limits
 
-Current local Windows suite: 48 tests, zero skips on Python 3.11.18 and 3.15.2. Ruff, repository structure/link/template checks pass locally. GitHub CI has not run. Linux/macOS, independent review, security/dependency scan, full host activation and release-artifact checks are NOT_RUN. F001 AC/NFR are not collectively accepted; G5 remains NOT_RUN and release remains NOT READY.
+Current local Windows suite: 48 tests, zero skips on Python 3.11.18 and 3.15.2. GitHub Actions run 47228728735 passed 48 tests with zero skips on Windows, Ubuntu and macOS for Python 3.11 and 3.13; Ruff, format, compile, manifest and repository checks also passed in CI. Independent review, security/dependency scan, full host activation and release-artifact checks are NOT_RUN. F001 AC/NFR are not collectively accepted; G5 remains NOT_RUN and release remains NOT READY.
