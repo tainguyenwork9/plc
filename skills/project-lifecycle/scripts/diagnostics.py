@@ -2,6 +2,7 @@
 import json
 import re
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -11,6 +12,7 @@ from installer import VERSION, destination, load_inventory, verify_owned
 LOCK = Path(__file__).resolve().parents[1] / 'references/upstreams.lock.json'
 NAMES = {'spec-kit', 'superpowers', 'graphify', 'unslop', 'ponytail'}
 BINARIES = {'spec-kit': 'specify', 'graphify': 'graphify'}
+VERSION_ARGS = {'spec-kit': ['version'], 'graphify': ['--version']}
 
 
 def lock():
@@ -43,6 +45,32 @@ def integrations(root):
             for name, item in data.items()}
 
 
+def probe_binary(name):
+    """Check CLI invocation only; it cannot establish source revision or host activation."""
+    executable = shutil.which(BINARIES[name])
+    result = {'state': 'MISSING', 'executable': executable, 'version': None, 'exit_code': None}
+    if not executable:
+        return result
+    try:
+        completed = subprocess.run([executable, *VERSION_ARGS[name]], stdout=subprocess.PIPE,
+                                   stderr=subprocess.DEVNULL, text=True, errors='replace',
+                                   timeout=5, check=False)
+    except subprocess.TimeoutExpired:
+        result['state'] = 'TIMED_OUT'
+        return result
+    except OSError:
+        result['state'] = 'FAILED'
+        return result
+    result['exit_code'] = completed.returncode
+    if completed.returncode:
+        result['state'] = 'FAILED'
+        return result
+    match = re.search(r'\b\d+\.\d+(?:\.\d+)?(?:[-+][0-9A-Za-z.]+)?\b', completed.stdout[:2048])
+    result['state'] = 'INVOKED' if match else 'INVOKED_VERSION_UNKNOWN'
+    result['version'] = match.group(0) if match else None
+    return result
+
+
 def doctor(root, host, scope):
     print('PLC', VERSION, 'Python', sys.version.split()[0])
     print('Git', shutil.which('git') or 'MISSING', 'uv', shutil.which('uv') or 'MISSING_OPTIONAL')
@@ -56,8 +84,19 @@ def doctor(root, host, scope):
         print('PLC FILES_OK', inventory.get('version'))
     except (ValueError, OSError, json.JSONDecodeError) as error:
         print('PLC NOT_INSTALLED_OR_INVALID', error)
+    failed_probe = False
     for name, item in integrations(root).items():
-        print(name, 'NOT_VERIFIED', 'binary=' + (item['executable'] or 'missing'),
-              'record=' + str(item['project_record']))
+        if name in BINARIES:
+            probe = probe_binary(name)
+            failed_probe |= probe['state'] in ('FAILED', 'TIMED_OUT')
+            print(name, 'NOT_VERIFIED', 'cli=' + probe['state'],
+                  'version=' + (probe['version'] or 'unknown'),
+                  'binary=' + (probe['executable'] or 'missing'),
+                  'record=' + str(item['project_record']))
+        else:
+            print(name, 'NOT_VERIFIED', 'cli=SKILL_OR_PLUGIN',
+                  'record=' + str(item['project_record']))
     print('Remedy: install PLC, then independently activate and smoke-test each needed upstream in its host.')
-    return 0 if installed else 1
+    if failed_probe:
+        print('Remedy: a discovered CLI failed its version probe; inspect or reinstall it from its reviewed source.')
+    return 0 if installed and not failed_probe else 1

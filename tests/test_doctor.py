@@ -3,10 +3,15 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
+import importlib.util
+import io
+from contextlib import redirect_stdout
 
 
 SCRIPT = Path(__file__).resolve().parents[1] / 'skills/project-lifecycle/scripts/plc.py'
+DIAGNOSTICS = SCRIPT.with_name('diagnostics.py')
 
 
 class DoctorTest(unittest.TestCase):
@@ -18,6 +23,55 @@ class DoctorTest(unittest.TestCase):
     def call(self, *args):
         return subprocess.run([sys.executable, str(SCRIPT), *args, '--root', str(self.root)],
                               capture_output=True, text=True)
+
+    def diagnostics_module(self):
+        scripts = str(SCRIPT.parent)
+        if scripts not in sys.path:
+            sys.path.insert(0, scripts)
+        spec = importlib.util.spec_from_file_location('diagnostics_under_test', DIAGNOSTICS)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        return module
+
+    def test_probe_distinguishes_missing_working_and_broken_executable(self):
+        module = self.diagnostics_module()
+        with patch.object(module.shutil, 'which', return_value=None):
+            self.assertEqual(module.probe_binary('graphify')['state'], 'MISSING')
+        result = subprocess.CompletedProcess(['graphify', '--version'], 0, 'graphify 0.9.126\n')
+        with patch.object(module.shutil, 'which', return_value='/tmp/graphify'), \
+             patch.object(module.subprocess, 'run', return_value=result) as run:
+            found = module.probe_binary('graphify')
+        self.assertEqual(found['state'], 'INVOKED')
+        self.assertEqual(found['version'], '0.9.126')
+        self.assertEqual(run.call_args.args[0], ['/tmp/graphify', '--version'])
+        result = subprocess.CompletedProcess(['graphify', '--version'], 1, '')
+        with patch.object(module.shutil, 'which', return_value='/tmp/graphify'), \
+             patch.object(module.subprocess, 'run', return_value=result):
+            broken = module.probe_binary('graphify')
+        self.assertEqual(broken['state'], 'FAILED')
+        self.assertEqual(broken['exit_code'], 1)
+
+    def test_probe_timeout_is_bounded_and_not_native(self):
+        module = self.diagnostics_module()
+        with patch.object(module.shutil, 'which', return_value='/tmp/specify'), \
+             patch.object(module.subprocess, 'run', side_effect=subprocess.TimeoutExpired('specify', 5)):
+            result = module.probe_binary('spec-kit')
+        self.assertEqual(result['state'], 'TIMED_OUT')
+        self.assertIsNone(result['version'])
+
+    def test_doctor_exits_nonzero_for_broken_discovered_cli(self):
+        self.assertEqual(self.call('install', '--host', 'codex', '--scope', 'project').returncode, 0)
+        module = self.diagnostics_module()
+        def broken(name):
+            return {'state': 'FAILED' if name == 'graphify' else 'MISSING',
+                    'version': None, 'executable': '/tmp/graphify' if name == 'graphify' else None,
+                    'exit_code': 1 if name == 'graphify' else None}
+        output = io.StringIO()
+        with patch.object(module, 'probe_binary', side_effect=broken), redirect_stdout(output):
+            status = module.doctor(self.root, 'codex', 'project')
+        self.assertEqual(status, 1)
+        self.assertIn('graphify NOT_VERIFIED cli=FAILED', output.getvalue())
+        self.assertIn('inspect or reinstall', output.getvalue())
 
     def test_version_reports_current_development_version(self):
         result = self.call('version')
