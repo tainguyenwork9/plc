@@ -19,6 +19,7 @@ Cài theo phần installation của host trong README. Claude Code có marketpla
 
 ## Graphify
 Nguồn: https://github.com/Graphify-Labs/graphify ; https://docs.graphify.com/
+Thử nghiệm Windows trong thư mục tạm với commit `32836e2` xác nhận `graphify install --project --platform codex` tạo `.codex/skills/graphify`, sửa `AGENTS.md` và thêm `.codex/hooks.json`. Phải review diff và quyền hook trước khi dùng trên project thật; thao tác này chưa xác minh Codex đã kích hoạt skill.
 README: package `graphifyy`, CLI `graphify`; `uv tool install graphifyy`, `graphify install` (hoặc `graphify install --platform codex`); `graphify install --project` khi chọn project scope. Cài bản pin theo package docs. Gọi skill `/graphify .` hoặc `$graphify` tùy host. Kết quả thường `graphify-out/GRAPH_REPORT.md`, `graph.json`, `graph.html`. CLI đã công bố: `graphify query "..."`, `graphify explain "Symbol"`, `graphify path "A" "B"`. Dùng help/skill để kiểm tra options cập nhật, không bịa flags. Giới hạn input: loại secrets, vendor/build/cache, output lớn, dữ liệu khách hàng theo cơ chế ignore của bản cài; kiểm tra danh sách trước khi build. AST local; semantic docs/media có thể dùng model/backend: chỉ dùng khi được phép. Ghi commit + dirty fingerprint + tool version và scope; refresh khi graph stale hoặc đổi kiến trúc, không rebuild trong từng task. Không commit graph tự động; giữ report rút gọn nếu owner muốn. Cạnh `EXTRACTED`/`INFERRED` có độ tin cậy khác nhau, xác minh source cả hai khi quyết định quan trọng.
 
 ## Unslop

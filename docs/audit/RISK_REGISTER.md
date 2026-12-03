@@ -10,6 +10,6 @@
 | R-06 | Medium | Different shell/agent behavior breaks install. | Windows/Linux/macOS CI plus real host smoke; unsupported targets labelled. | Open |
 | R-07 | Medium | Stale graph or inferred relationship drives incorrect edits. | Record baseline, verify source edges and refresh selectively. | Open |
 | R-08 | Medium | Excessive documentation/context use reduces usability. | Canonical artifacts, selective templates and lazy playbooks. | Open |
-| R-09 | Medium | Repo license choice unapproved. | Owner selects PLC license before publishing a LICENSE file; review third-party obligations. | Open |
+| R-09 | Medium | Third-party attribution in release artifact could be incomplete. | Owner selected MIT and PLC LICENSE was added; review installed upstream license/NOTICE obligations if redistribution changes. | License decision closed; attribution review open |
 
 No risk is closed merely by this audit. Release readiness remains NOT READY until controls and evidence exist.

@@ -14,4 +14,4 @@ Status: proposed. PLC installs its own skill only and reports pinned official up
 
 ## Gate
 
-G2 and G3 pending. Open items: exact host path mapping/activation method; immutable upstream release pins; transaction edge cases; license owner decision. See `checklists/readiness.md`.
+G2 and G3 pending. Open items: exact host path mapping/activation method; verification of immutable upstream pins on all claimed hosts; transaction edge cases. Owner chose MIT for PLC and LICENSE was added. See `checklists/readiness.md`.

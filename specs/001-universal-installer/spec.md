@@ -33,4 +33,4 @@ Install, inspect, update and uninstall PLC skill files for a selected host and u
 
 ## Exclusions and unresolved decisions
 
-No GUI, custom agent runtime or automatic upstream installation in first slice. Host-specific activation requires actual smoke evidence. PLC repository license is owner decision. Exact release versions of five upstreams require review and lock before release. Rollback and user/project paths must be specified in plan before G3.
+No GUI, custom agent runtime or automatic upstream installation in first slice. Host-specific activation requires actual smoke evidence. The owner chose MIT for PLC. Exact release versions of five upstreams require review and lock before release. Rollback and user/project paths must be specified in plan before G3.

@@ -15,7 +15,7 @@ Labels: Native = activated and smoke tested; Adapter = PLC adapter exercised; Ma
 
 | OS | Observed PLC test | Installer E2E | Status |
 |---|---|---|---|
-| Windows | Baseline 10/10; current development suite 34/34, 0 SKIP on Python 3.11.18 and 3.15.2 | Local CLI install/reinstall/update/uninstall tests in temp directory, including interactive confirmation, real junction and simulated interrupted update; PowerShell wrapper dry-run with process-local policy bypass; POSIX wrapper under Git for Windows | Local development PASS; host activation NOT_RUN |
+| Windows | Baseline 10/10; current development suite 36/36, 0 SKIP on Python 3.11.18 and 3.15.2 | Local CLI install/reinstall/update/uninstall tests in temp directory, including interactive confirmation, real junction, edit during uninstall and killed update child with recovery; PowerShell wrapper dry-run with process-local policy bypass; POSIX wrapper under Git for Windows | Local development PASS; host activation NOT_RUN |
 | Linux | None | None | NOT_RUN |
 | macOS | None | None | NOT_RUN |
 
