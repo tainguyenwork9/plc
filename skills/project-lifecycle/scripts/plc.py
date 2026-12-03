@@ -110,17 +110,22 @@ def main():
         p=sub.add_parser(command);p.add_argument('--root',default='.')
         p.add_argument('--host',required=True);p.add_argument('--scope',choices=('project','user'),default='project')
         p.add_argument('--dry-run',action='store_true')
+        p.add_argument('--interactive',action='store_true')
     args=parser.parse_args(); root=Path(args.root).resolve()
     try:
         if args.cmd=='init': init(root,args.profile);return 0
         if args.cmd=='version': print(VERSION);return 0
         if args.cmd=='integrations': print(json.dumps(integrations(root), indent=2));return 0
         if args.cmd=='doctor': return doctor(root,args.host,args.scope)
+        if args.cmd in ('install','update','uninstall') and args.interactive and not args.dry_run:
+            {'install':install,'update':update,'uninstall':uninstall}[args.cmd](root,args.host,args.scope,True)
+            if input('Proceed with this action? Type yes: ').strip().lower() != 'yes':
+                print('CANCELLED');return 2
         if args.cmd=='install': install(root,args.host,args.scope,args.dry_run);return 0
         if args.cmd=='update': update(root,args.host,args.scope,args.dry_run);return 0
         if args.cmd=='uninstall': uninstall(root,args.host,args.scope,args.dry_run);return 0
         return check(root)
-    except (OSError,ValueError) as e:
+    except (OSError,ValueError,EOFError) as e:
         print('ERROR:', e,file=sys.stderr);return 1
 
 if __name__=='__main__': sys.exit(main())

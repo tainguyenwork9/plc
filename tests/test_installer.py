@@ -18,11 +18,11 @@ class InstallerTest(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
 
-    def run_cli(self, command, *extra):
+    def run_cli(self, command, *extra, input_text=None):
         return subprocess.run(
             [sys.executable, str(SCRIPT), command, '--root', str(self.root),
              '--host', 'codex', '--scope', 'project', *extra],
-            capture_output=True, text=True,
+            capture_output=True, text=True, input=input_text,
         )
 
     def test_dry_run_does_not_write(self):
@@ -30,6 +30,8 @@ class InstallerTest(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(list(self.root.iterdir()), [])
         self.assertIn('DRY RUN', result.stdout)
+        self.assertIn('WOULD_CREATE SKILL.md', result.stdout)
+        self.assertIn('WOULD_CREATE references/governance.md', result.stdout)
 
     def test_install_repeat_and_uninstall_preserve_other_skill(self):
         other = self.root / '.agents/skills/other/SKILL.md'
@@ -80,6 +82,13 @@ class InstallerTest(unittest.TestCase):
         self.assertEqual(json.loads((backup / '.plc-install.json').read_text())['version'], '1.0.0')
         self.assertEqual(self.run_cli('uninstall').returncode, 0)
         self.assertTrue(backup.is_dir())
+
+    def test_uninstall_dry_run_lists_owned_files_without_removing(self):
+        self.assertEqual(self.run_cli('install').returncode, 0)
+        result = self.run_cli('uninstall', '--dry-run')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('WOULD_REMOVE SKILL.md', result.stdout)
+        self.assertTrue((self.root / '.agents/skills/project-lifecycle/SKILL.md').is_file())
 
     def test_inventory_traversal_cannot_delete_sibling(self):
         self.assertEqual(self.run_cli('install').returncode, 0)
@@ -198,6 +207,17 @@ class InstallerTest(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertFalse(target.exists())
         self.assertTrue((backup / 'SKILL.md').is_file())
+
+    def test_interactive_install_decline_does_not_write(self):
+        result = self.run_cli('install', '--interactive', input_text='n\n')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(str(self.root), result.stdout)
+        self.assertEqual(list(self.root.iterdir()), [])
+
+    def test_interactive_install_accepts_explicit_yes(self):
+        result = self.run_cli('install', '--interactive', input_text='yes\n')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue((self.root / '.agents/skills/project-lifecycle/SKILL.md').is_file())
 
 
 if __name__ == '__main__':

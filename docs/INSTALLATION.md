@@ -11,4 +11,6 @@ On Linux/macOS, `sh install.sh --host codex --scope project --root . --dry-run` 
 
 An existing unowned `project-lifecycle` skill is preserved and install exits nonzero. Repeating the same install reports `ALREADY INSTALLED`. Installation copies PLC only. The five upstreams need separate review and installation through their official channels; see `docs/audit/UPSTREAM_CAPABILITIES.md`. File installation alone does not verify agent activation.
 
+Add `--interactive` to preview the target and affected files, then require the exact answer `yes` before install/update/uninstall. Without that flag the CLI is non-interactive and never waits for input; `--dry-run` always remains read-only.
+
 Update: `python skills/project-lifecycle/scripts/plc.py update --host codex --scope project --root . --dry-run`, then remove `--dry-run` after reviewing changes. A successful update keeps `project-lifecycle.backup`; inspect it before deleting it manually. The update command refuses a preexisting backup or modified managed files. This build does not yet provide full host activation checks or release-grade rollback validation.

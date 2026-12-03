@@ -20,7 +20,7 @@ def lock():
     for name, item in value['upstreams'].items():
         if not isinstance(item, dict) or not re.fullmatch(r'[0-9a-f]{40}', str(item.get('revision', ''))):
             raise ValueError(f'Invalid upstream lock revision: {name}')
-        for field in ('source', 'license', 'install', 'verify'):
+        for field in ('source', 'license', 'install', 'verify', 'host_compatibility', 'fallback', 'update_policy'):
             if not isinstance(item.get(field), str) or not item[field].strip():
                 raise ValueError(f'Invalid upstream lock {field}: {name}')
     return value['upstreams']

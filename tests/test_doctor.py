@@ -31,6 +31,9 @@ class DoctorTest(unittest.TestCase):
         self.assertEqual(set(data), {'spec-kit', 'superpowers', 'graphify', 'unslop', 'ponytail'})
         self.assertTrue(all(len(item['revision']) == 40 for item in data.values()))
         self.assertTrue(all(item['status'] != 'native' for item in data.values()))
+        self.assertTrue(all(item['host_compatibility'] for item in data.values()))
+        self.assertTrue(all(item['fallback'] for item in data.values()))
+        self.assertTrue(all(item['update_policy'] for item in data.values()))
 
     def test_doctor_reports_missing_install_and_never_calls_it_verified(self):
         result = self.call('doctor', '--host', 'codex', '--scope', 'project')

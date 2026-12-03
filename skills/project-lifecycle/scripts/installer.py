@@ -155,6 +155,8 @@ def install(root, host, scope, dry_run=False):
         return
     print(('DRY RUN' if dry_run else 'INSTALL'), target, len(files), 'files')
     if dry_run:
+        for name in sorted(files):
+            print('WOULD_CREATE', name)
         return
     stage = staging_path(target)
     write_package(stage, files)
@@ -181,6 +183,11 @@ def update(root, host, scope, dry_run=False):
     changed = [name for name, data in files.items() if previous['files'].get(name) != digest(data)]
     print(('DRY RUN' if dry_run else 'UPDATE'), target, 'changed:', len(changed))
     if dry_run:
+        print('WOULD_BACKUP', target, 'to', backup)
+        for name in sorted(changed):
+            print('WOULD_REPLACE', name)
+        for name in sorted(set(previous['files']) - set(files)):
+            print('WOULD_REMOVE', name)
         return
     if backup.exists() or backup.is_symlink():
         raise ValueError(f'Backup already exists: {backup}')
@@ -202,6 +209,9 @@ def uninstall(root, host, scope, dry_run=False):
     verify_tree(target, inventory)
     print(('DRY RUN' if dry_run else 'UNINSTALL'), target)
     if dry_run:
+        for name in sorted(files):
+            print('WOULD_REMOVE', name)
+        print('WOULD_REMOVE', INVENTORY)
         return
     for name in files:
         managed_path(target, name).unlink()
