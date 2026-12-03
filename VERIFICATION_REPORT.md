@@ -1,11 +1,11 @@
 # Verification report — v1.1.0 development snapshot
 
-Verdict: NOT READY. Tested baseline: local `2eb0ef9` plus interactive/dry-run code and test changes in the working tree. Environment: Windows, Python 3.11.18 and 3.15.2. Independent review: NOT_RUN.
+Verdict: NOT READY. Tested baseline: local `16a8ecf` plus installer race-safety changes in the working tree. Environment: Windows, Python 3.11.18 and 3.15.2. Independent review: NOT_RUN.
 
 | Test ID | Command / check | Exit | Result | Limit |
 |---|---|---:|---|---|
-| VR-001 | `python3.11 -m unittest discover -s tests -v` | 0 | 34 tests, 0 fail, 0 SKIP (latest 11.698s) | Interactive confirmation, dry-run file listing, junction and simulated interruption; local Windows only. |
-| VR-007 | `python -m unittest discover -s tests -v` (Python 3.15.2) | 0 | 34 tests, 0 fail, 0 SKIP (8.519s) | Local Windows only. |
+| VR-001 | `python3.11 -m unittest discover -s tests -q` | 0 | 35 tests, 0 fail, 0 SKIP (12.082s) | Interactive confirmation, dry-run file listing, junction, simulated interruption and edit between verification and uninstall; local Windows only. |
+| VR-007 | `python -m unittest discover -s tests -v` (Python 3.15.2) | 0 | 35 tests, 0 fail, 0 SKIP (8.616s) | Local Windows only. |
 | VR-002 | `powershell -NoProfile -ExecutionPolicy Bypass -File ./install.ps1 --host codex --scope project --dry-run --root .` | 0 | Dry-run displayed target and file count | Process-local policy bypass; no real host activation. |
 | VR-003 | Git for Windows `sh -n install.sh uninstall.sh` and `sh install.sh --host codex --scope project --root . --dry-run` | 0 | Syntax and dry-run passed | Not a Linux/macOS test. |
 | VR-004 | PowerShell parser of `install.ps1`, `uninstall.ps1` | 0 | Syntax passed | Does not prove all runtime branches. |

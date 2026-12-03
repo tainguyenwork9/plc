@@ -207,14 +207,19 @@ def uninstall(root, host, scope, dry_run=False):
     files = inventory['files']
     verify_owned(target, inventory)
     verify_tree(target, inventory)
+    # The tree scan may take time. Refuse edits observed before destructive work.
+    verify_owned(target, inventory)
     print(('DRY RUN' if dry_run else 'UNINSTALL'), target)
     if dry_run:
         for name in sorted(files):
             print('WOULD_REMOVE', name)
         print('WOULD_REMOVE', INVENTORY)
         return
-    for name in files:
-        managed_path(target, name).unlink()
+    for name, sha in files.items():
+        path = managed_path(target, name)
+        if not path.is_file() or digest(path.read_bytes()) != sha:
+            raise ValueError(f'Modified managed file during uninstall: {path}')
+        path.unlink()
     inventory_path(target).unlink()
     for folder in sorted((p for p in target.rglob('*') if p.is_dir()), key=lambda p: len(p.parts), reverse=True):
         folder.rmdir()

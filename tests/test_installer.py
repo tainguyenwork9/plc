@@ -61,6 +61,24 @@ class InstallerTest(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertEqual(skill.read_text(), 'my edit')
 
+    def test_uninstall_preserves_file_changed_after_initial_verification(self):
+        spec = importlib.util.spec_from_file_location('installer_under_test', INSTALLER)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        module.install(self.root, 'codex', 'project')
+        target = self.root / '.agents/skills/project-lifecycle'
+        original_verify_tree = module.verify_tree
+
+        def concurrent_edit(path, inventory):
+            original_verify_tree(path, inventory)
+            (path / 'SKILL.md').write_text('concurrent user edit')
+
+        with patch.object(module, 'verify_tree', side_effect=concurrent_edit):
+            with self.assertRaises(ValueError):
+                module.uninstall(self.root, 'codex', 'project')
+        self.assertEqual((target / 'SKILL.md').read_text(), 'concurrent user edit')
+        self.assertTrue((target / '.plc-install.json').is_file())
+
     def test_unknown_host_rejected_without_write(self):
         result = subprocess.run(
             [sys.executable, str(SCRIPT), 'install', '--root', str(self.root),
