@@ -21,7 +21,8 @@ Baseline: v1.0 root commit `fce1269`. Current local code is ahead of origin; see
 | NFR-003 | T-001/T-007 | installer has no remote download/execute path | Source review and pinned lock. Dependency/security scan NOT_RUN. Partial. |
 | NFR-004 | T-007 | no credential handling in installer | No dedicated secret fixture/leakage test; NOT_RUN. |
 | NFR-005 | T-008 | master skill routes to canonical spec/task and selected playbooks | Codex CLI read-only status smoke; manual review limited. Full multi-host review pending. Partial. |
+| F001-FR-013 / F001-AC-013 | T-009 | `skills/project-lifecycle/scripts/plc.py status` reads `.plc/state.json` and `.plc/integrations.json`; two unit tests cover summary, no state-file mutation and missing-state error | VR-018; local Windows temp-project test only. PASS for stated local behavior; cross-host CLI exposure NOT_RUN. |
 
 ## Coverage limits
 
-Current local Windows suite: 46 tests, zero skips on Python 3.11.18 and 3.15.2. Ruff, repository structure/link/template checks pass locally. GitHub CI has not run. Linux/macOS, independent review, security/dependency scan, full host activation and release-artifact checks are NOT_RUN. F001 AC/NFR are not collectively accepted; G5 remains NOT_RUN and release remains NOT READY.
+Current local Windows suite: 48 tests, zero skips on Python 3.11.18 and 3.15.2. Ruff, repository structure/link/template checks pass locally. GitHub CI has not run. Linux/macOS, independent review, security/dependency scan, full host activation and release-artifact checks are NOT_RUN. F001 AC/NFR are not collectively accepted; G5 remains NOT_RUN and release remains NOT READY.

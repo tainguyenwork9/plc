@@ -20,6 +20,7 @@ Install, inspect, update and uninstall PLC skill files for a selected host and u
 | F001-FR-010 | Doctor reports host, toolchain, PLC version, path, config and integration issues. | F001-AC-010: Missing dependency or malformed state yields a nonzero diagnostic with remedy; no mutation. |
 | F001-FR-011 | Keep v1.0 `init` and `check` project commands usable. | F001-AC-011: Baseline suite remains green and new state migration is explicit. |
 | F001-FR-012 | Support interactive and non-interactive use. | F001-AC-012: Non-interactive mode never prompts and refuses unresolved choices; interactive mode confirms target and changes. |
+| F001-FR-013 | Provide a read-only project status summary through the CLI. | F001-AC-013: For initialized state, status reports profile, project state, gate verdicts and integration smoke status; malformed or missing state returns a controlled nonzero error and does not modify project files. |
 
 ## Cross-cutting requirements
 

@@ -10,7 +10,7 @@
 
 ## Evidence achieved
 
-- Windows Python 3.11.18 and 3.15.2: 46 tests, zero failures/skips (see verification report for exact runs).
+- Windows Python 3.11.18 and 3.15.2: 48 tests, zero failures/skips (see verification report for exact runs).
 - Actual child process killed during update at backup/promotion boundary; recovery checked.
 - Windows junction, traversal, modified/unmanaged file refusal and manifest shape checks.
 - Spec Kit and Graphify installed from locked source commits into isolated uv tool directories; PLC skill co-existence checked.

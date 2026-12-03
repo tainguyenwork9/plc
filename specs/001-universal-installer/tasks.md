@@ -8,6 +8,7 @@ This file remains the single backlog. Status reflects current local implementati
 - [x] F001-T-004 Update and uninstall with preservation — FR-007/008. Backup, downgrade refusal, unmanaged/edited tree refusal, scoped deletion. Windows tests pass.
 - [x] F001-T-005 Doctor and upstream contracts — FR-009/010. Bounded CLI invocation/version probes, invalid tree/manifests and explicit NOT_VERIFIED reasons. Does not verify source provenance or host activation.
 - [x] F001-T-006 Windows wrappers and v1.0 compatibility — FR-001/011/012. Python CLI and PowerShell/POSIX wrappers exist; Windows dry-run and legacy project checks pass. Cross-platform wrapper execution pending.
+- [x] F001-T-009 Read-only status CLI — FR-013. Reports profile, project state, gate verdicts and integration smoke markers; success and missing-state behavior tested on Windows without state mutation.
 - [ ] F001-T-007 Cross-platform CI, security and host smoke — all NFR. Workflow and lint/structure gates configured, locally checked only. Linux/macOS CI, security scan, remaining interruption/race matrix and host smoke remain open.
 - [ ] F001-T-008 User docs, migration, trace and release verification — all FR. Docs and trace updated; owner selected MIT. Independent review, release artifact/checksum, full acceptance and G3/G5/G6 remain open.
 
