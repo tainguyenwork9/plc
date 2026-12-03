@@ -1,0 +1,29 @@
+# F001 test strategy and current evidence
+
+## Required layers
+
+- Unit: lock/schema validation, CLI version probes, path mapping, inventory hashes, malformed state, gate validation.
+- Integration: fresh install, repeat install, collision preservation, dry-run, update, downgrade refusal, interrupted promotion recovery, uninstall preservation.
+- Security: traversal, links/junctions, malformed manifests, command execution boundaries, secrets, unowned config and dependency scan.
+- Platform: Windows, Linux and macOS, using each platform's real filesystem and shell.
+- Host smoke: invoke installed project skill in a fresh session; distinguish Codex CLI from Codex App and other hosts.
+
+## Evidence achieved
+
+- Windows Python 3.11.18 and 3.15.2: 46 tests, zero failures/skips (see verification report for exact runs).
+- Actual child process killed during update at backup/promotion boundary; recovery checked.
+- Windows junction, traversal, modified/unmanaged file refusal and manifest shape checks.
+- Spec Kit and Graphify installed from locked source commits into isolated uv tool directories; PLC skill co-existence checked.
+- One read-only PLC status-mode Codex CLI smoke.
+- Ruff 0.14.6 lint/format and repository Markdown/template/lock checks pass locally.
+
+## Not yet evidenced
+
+- Linux/macOS runtime or GitHub Actions results.
+- Every update/uninstall kill point and concurrent filesystem race.
+- Dependency/security scan, secret fixture scan, external URL/link validation.
+- Native activation for Spec Kit, Superpowers, Graphify, Unslop and Ponytail across supported hosts.
+- Codex App, Claude Code, and project handoff/resume across hosts.
+- Independent review and release artifact install/upgrade/checksum.
+
+Do not treat the achieved Windows checks as satisfying these missing scopes. Release remains NOT READY.
