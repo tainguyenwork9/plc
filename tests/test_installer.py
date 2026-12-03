@@ -116,7 +116,15 @@ class InstallerTest(unittest.TestCase):
         try:
             original_dir.symlink_to(external / 'templates', target_is_directory=True)
         except (OSError, NotImplementedError):
-            self.skipTest('directory symlinks unavailable')
+            if sys.platform != 'win32':
+                self.skipTest('directory symlinks unavailable')
+            created = subprocess.run(
+                ['cmd', '/c', 'mklink', '/J', str(original_dir), str(external / 'templates')],
+                capture_output=True, text=True,
+            )
+            if created.returncode:
+                self.skipTest('directory symlinks and junctions unavailable')
+            self.addCleanup(original_dir.rmdir)
         result = self.run_cli('uninstall')
         self.assertNotEqual(result.returncode, 0)
         self.assertTrue((external / 'templates/feature-spec.md').is_file())

@@ -1,10 +1,11 @@
 # Verification report — v1.1.0 development snapshot
 
-Verdict: NOT READY. Tested code commit: `44b78e1` (`main` local); documentation changes are uncommitted at the time of this report. Environment: Windows, Python 3.11.18. Independent review: NOT_RUN.
+Verdict: NOT READY. Tested baseline: local `f41e1a9` plus the junction-test change in the working tree; documentation changes are uncommitted at the time of this report. Environment: Windows, Python 3.11.18 and 3.15.2. Independent review: NOT_RUN.
 
 | Test ID | Command / check | Exit | Result | Limit |
 |---|---|---:|---|---|
-| VR-001 | `python3.11 -m unittest discover -s tests -v` at `44b78e1` | 0 | 28 tests, 0 fail, 1 SKIP (8.668s) | Directory-symlink security test skipped; local Windows only. |
+| VR-001 | `python3.11 -m unittest discover -s tests -v` | 0 | 28 tests, 0 fail, 0 SKIP (9.241s) | Real Windows junction exercised; local Windows only. |
+| VR-007 | `python -m unittest discover -s tests -v` (Python 3.15.2) | 0 | 28 tests, 0 fail, 0 SKIP (6.443s) | Local Windows only. |
 | VR-002 | `powershell -NoProfile -ExecutionPolicy Bypass -File ./install.ps1 --host codex --scope project --dry-run --root .` | 0 | Dry-run displayed target and file count | Process-local policy bypass; no real host activation. |
 | VR-003 | Git for Windows `sh -n install.sh uninstall.sh` and `sh install.sh --host codex --scope project --root . --dry-run` | 0 | Syntax and dry-run passed | Not a Linux/macOS test. |
 | VR-004 | PowerShell parser of `install.ps1`, `uninstall.ps1` | 0 | Syntax passed | Does not prove all runtime branches. |
