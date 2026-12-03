@@ -1,11 +1,11 @@
 # Verification report — v1.1.0 development snapshot
 
-Verdict: NOT READY. Tested baseline: local `e5816a8` plus bounded CLI diagnostic changes in the working tree. Environment: Windows, Python 3.11.18 and 3.15.2. Independent review: NOT_RUN.
+Verdict: NOT READY. Tested tree: `e1a5adc` plus the read-only `status` CLI, its tests and Quickstart documentation in the working tree. Environment: Windows, Python 3.11.18 and 3.15.2. Independent review: NOT_RUN.
 
 | Test ID | Command / check | Exit | Result | Limit |
 |---|---|---:|---|---|
-| VR-001 | `python3.11 -m unittest discover -s tests -q` | 0 | 46 tests, 0 fail, 0 SKIP (16.383s) | Installer safety, CLI probes, repository validator, installed LICENSE equality, doctor ownership checks and malformed manifest handling; local Windows only. |
-| VR-007 | `python -m unittest discover -s tests -q` (Python 3.15.2) | 0 | 46 tests, 0 fail, 0 SKIP (17.535s) | Local Windows only. |
+| VR-001 | `python3.11 -m unittest discover -s tests -q` | 0 | 48 tests, 0 fail, 0 SKIP (16.722s) | Installer safety, CLI probes, repository validator, installed LICENSE equality, doctor ownership checks, malformed manifest handling and read-only status output/error cases; local Windows only. |
+| VR-007 | `py -3.15 -m unittest discover -s tests -q` (Python 3.15.2) | 0 | 48 tests, 0 fail, 0 SKIP (10.696s) | Local Windows only. |
 | VR-002 | `powershell -NoProfile -ExecutionPolicy Bypass -File ./install.ps1 --host codex --scope project --dry-run --root .` | 0 | Dry-run displayed target and file count | Process-local policy bypass; no real host activation. |
 | VR-003 | Git for Windows `sh -n install.sh uninstall.sh` and `sh install.sh --host codex --scope project --root . --dry-run` | 0 | Syntax and dry-run passed | Not a Linux/macOS test. |
 | VR-004 | PowerShell parser of `install.ps1`, `uninstall.ps1` | 0 | Syntax passed | Does not prove all runtime branches. |
@@ -21,5 +21,6 @@ Verdict: NOT READY. Tested baseline: local `e5816a8` plus bounded CLI diagnostic
 | VR-015 | `uvx --from ruff==0.14.6 ruff check skills/project-lifecycle/scripts scripts tests`; `ruff format --check` with same pinned version | 0 / 0 | Lint passed; eight Python files already formatted. Full 42-test suites then passed on Python 3.11.18 and 3.15.2. AST comparison matched before/after for six files; the other two split combined imports into separate statements. | Local Windows verification. Ruff installation and lint step are configured for CI but have not run on GitHub. |
 | VR-016 | `python skills/project-lifecycle/scripts/plc.py integrations` | 0 | All five entries include nonempty capability lists, explicit `NOT_VERIFIED` reason, source revision, license, install/verify route and fallback. A malformed capability field is rejected by a unit test. | Read-only contract validation; no host activation claim. |
 | VR-017 | Malformed project integration state `[]` and malformed upstream lock `[]` unit cases | 0 | CLI returns a controlled error for non-object project JSON; lock parser rejects non-object JSON with `ValueError`, without traceback in the CLI path. | Parser safety tests, not a security audit of arbitrary files or concurrent writes. |
+| VR-018 | `python skills/project-lifecycle/scripts/plc.py status --root <initialized-project>`; 2 unit cases | 0 | Reports profile, project state, gates and integration smoke markers; missing state returns a controlled error; state file remains unchanged. | Local temporary-project coverage; no live-host status surface. |
 
 The child-process test kills update after the old tree is renamed to `.backup` and before promotion; a subsequent update restores that tree and preserves `.staging` for inspection. It does not cover every interruption point or concurrent filesystem mutation. Requirement mapping is in [F001 traceability](specs/001-universal-installer/traceability.md). CI workflow has not executed; macOS/Linux and host smoke beyond Codex CLI read-only status mode are NOT_RUN. No release artifact or checksum exists. Test command output was observed in this session, but raw logs have not yet been saved as immutable artifacts.

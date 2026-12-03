@@ -39,6 +39,22 @@ class PlcTest(unittest.TestCase):
             all(g["verdict"] == "NOT_RUN" for g in self.state()["gates"].values())
         )
 
+    def test_status_reports_project_without_changing_state(self):
+        self.init()
+        before = (self.root / ".plc/state.json").read_bytes()
+        result = self.call("status")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Profile standard", result.stdout)
+        self.assertIn("Gate G0 NOT_RUN", result.stdout)
+        self.assertIn("Integration graphify unchecked smoke=NOT_RUN", result.stdout)
+        self.assertEqual((self.root / ".plc/state.json").read_bytes(), before)
+
+    def test_status_rejects_missing_project_state(self):
+        result = self.call("status")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("Cannot read PLC status", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+
     def test_non_overwrite(self):
         self.init()
         p = self.root / "docs/project-brief.md"

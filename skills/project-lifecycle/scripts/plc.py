@@ -196,6 +196,41 @@ def check(root):
     return 1 if errors else 0
 
 
+def status(root):
+    """Print a read-only project lifecycle summary."""
+    state_path = safe_path(root, ".plc/state.json")
+    manifest_path = safe_path(root, ".plc/integrations.json")
+    try:
+        project = json.loads(state_path.read_text(encoding="utf-8"))
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as error:
+        raise ValueError(f"Cannot read PLC status: {error}") from error
+    if not isinstance(project, dict) or not isinstance(manifest, dict):
+        raise ValueError("Invalid PLC status or integration manifest")
+    gates = project.get("gates")
+    tools = manifest.get("tools")
+    if not isinstance(gates, dict) or not isinstance(tools, dict):
+        raise ValueError("Invalid PLC status or integration manifest")
+    print("Project", root)
+    print("Profile", project.get("profile", "unknown"))
+    print("State", project.get("project_status", "unknown"))
+    print("Active feature", project.get("active_feature") or "none")
+    for name, gate in gates.items():
+        if not isinstance(gate, dict):
+            raise ValueError(f"Invalid gate entry: {name}")
+        print("Gate", name, gate.get("verdict", "unknown"))
+    for name, tool in tools.items():
+        if not isinstance(tool, dict):
+            raise ValueError(f"Invalid integration entry: {name}")
+        print(
+            "Integration",
+            name,
+            tool.get("status", "unknown"),
+            "smoke=" + str(tool.get("smoke", "NOT_RUN")),
+        )
+    return 0
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -204,7 +239,7 @@ def main():
     p.add_argument("--profile", choices=PROFILES, default="standard")
     p = sub.add_parser("check")
     p.add_argument("--root", default=".")
-    for command in ("version", "integrations"):
+    for command in ("version", "integrations", "status"):
         p = sub.add_parser(command)
         p.add_argument("--root", default=".")
     p = sub.add_parser("doctor")
@@ -230,6 +265,8 @@ def main():
         if args.cmd == "integrations":
             print(json.dumps(integrations(root), indent=2))
             return 0
+        if args.cmd == "status":
+            return status(root)
         if args.cmd == "doctor":
             return doctor(root, args.host, args.scope)
         if (
