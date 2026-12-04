@@ -1,0 +1,4 @@
+Environment: Windows PowerShell, 2026-12-04; working tree at commit 942e415.
+Command: `Get-Command codex,claude,agy,opencode,gh,cursor,copilot -ErrorAction SilentlyContinue | Select-Object Name,Source,CommandType`
+Result: `codex.exe` is present; `copilot.exe` resolves to the Visual Studio Code `copilot-shim`. No command was found for `claude`, `agy`, `opencode`, `gh`, or `cursor`.
+Limit: This is a PATH inventory only. It does not establish whether a desktop application is installed, and it is not a host activation test.

@@ -1,6 +1,6 @@
 # Verification report — v1.1.0 development snapshot
 
-Verdict: NOT READY. Latest completed cross-platform code run: `c338603`; all 53 tests per OS/Python job and the security job passed in run [47235575612](https://github.com/tainguyenwork9/plc/actions/runs/47235575612). Local environment: Windows, Python 3.11.18 and 3.15.2. Independent review: NOT_RUN.
+Verdict: NOT READY. Latest completed cross-platform code run: `c338603`; all 53 tests per OS/Python job and the security job passed in run [47235575612](https://github.com/tainguyenwork9/plc/actions/runs/47235575612). Local environment: Windows, Python 3.11.18 and 3.15.2. Independent release review: NOT_RUN; read-only AI subagent reviews covered the installer/evidence diffs, not a release artifact.
 
 | Test ID | Command / check | Exit | Result | Limit |
 |---|---|---:|---|---|
@@ -39,3 +39,7 @@ The child-process test kills update after the old tree is renamed to `.backup` a
 | VR-028 | Local Windows tests for update/uninstall dry-run reporting and update backup conflict | 0 | Dependency summaries appear for all lifecycle dry-run commands; a pre-existing backup is explicitly previewed as `CONFLICT`; tree and backup remain unchanged. Focused red run reproduced missing dependency output and false successful preview before fixes. | Included in the current 53-test suites; local Windows only pending exact-commit CI. |
 
 | VR-029 | GitHub Actions run [47235575612](https://github.com/tainguyenwork9/plc/actions/runs/47235575612), commit `c338603` | 0 | All six Windows/Ubuntu/macOS × Python 3.11/3.13 jobs and security completed successfully. Every matrix job ran 53 tests with zero skips. | Exact current implementation. Does not close native host activation, remaining crash/race scenarios, broader source/upstream security review, owner G3 approval or independent release review. |
+
+| VR-030 | `copilot --version`; `copilot --help` | 1 | Both commands returned `GitHub Copilot CLI was not found`; `copilot.exe` resolved to the VS Code shim. Raw output: [probe log](specs/001-universal-installer/evidence/windows-copilot-cli-probe.log). | Windows PowerShell; CLI activation NOT_RUN. No CLI installation or sign-in attempted. |
+
+| VR-031 | `Get-Command codex,claude,agy,opencode,gh,cursor,copilot -ErrorAction SilentlyContinue` | 0 | Only `codex.exe` and the VS Code Copilot shim were found; other listed CLI names were absent from PATH. Raw output summary: [inventory log](specs/001-universal-installer/evidence/windows-host-cli-inventory.log). | Windows PATH inventory only; does not establish GUI application presence or host activation. |

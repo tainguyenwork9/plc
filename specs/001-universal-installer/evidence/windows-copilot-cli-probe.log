@@ -1,0 +1,12 @@
+Environment: Windows PowerShell; working tree at commit 942e415.
+Command discovery: `copilot.exe` resolves to the Visual Studio Code `copilot-shim` path; the standalone Copilot CLI is absent.
+
+Command: `copilot --version`
+Exit code: 1
+Output: `GitHub Copilot CLI was not found. Run copilot in a terminal to install it, or see https://docs.github.com/en/copilot/how-tos/copilot-cli/set-up-copilot-cli/install-copilot-cli`
+
+Command: `copilot --help`
+Exit code: 1
+Output: same CLI-not-found message.
+
+Result: Copilot CLI skill discovery/activation is NOT_RUN. No CLI installation or account sign-in was attempted.
