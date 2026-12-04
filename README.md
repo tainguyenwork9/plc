@@ -5,7 +5,7 @@ Bộ skill điều phối phát triển phần mềm bằng AI, độc lập cô
 
 ## Bắt đầu trên Windows / PowerShell
 1. Giải nén. Cài các upstream theo `skills/project-lifecycle/references/integrations.md`, kiểm tra phiên bản và quyền hook. PLC không tự tải hoặc chạy mã từ mạng.
-2. Đặt thư mục **project-lifecycle** (nguyên thư mục, bao gồm references, templates, scripts) vào thư mục skill của host. Claude Code: `.claude/skills/` trong repo hoặc `$HOME/.claude/skills/` toàn cục. Codex: `.agents/skills/` trong repo hoặc `$HOME/.agents/skills/`. Antigravity: kiểm tra host hiện tại có nhận `.agents/skills/` hay không. Không ghi đè skill trùng tên.
+2. Đặt thư mục **project-lifecycle** (nguyên thư mục, bao gồm references, templates, scripts) vào thư mục skill của host. Claude Code: `.claude/skills/` trong repo hoặc `$HOME/.claude/skills/` toàn cục. Codex: `.agents/skills/` trong repo hoặc `$HOME/.agents/skills/`. Antigravity App/CLI/IDE: tài liệu hiện hành chỉ rõ project `.agents/skills/` và user `$HOME/.gemini/config/skills/`; PLC chưa có alias installer hoặc smoke riêng. OpenCode và GitHub Copilot cũng tài liệu hóa project `.agents/skills/`, nhưng PLC chưa kiểm chứng activation. Xem [compatibility matrix](docs/audit/COMPATIBILITY_MATRIX.md). Không ghi đè skill trùng tên.
 3. Ví dụ cài global Claude Code, chạy từ thư mục vừa giải nén:
    ```powershell
    $dest = Join-Path $HOME '.claude/skills/project-lifecycle'

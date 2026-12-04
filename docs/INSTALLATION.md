@@ -1,6 +1,6 @@
 # PLC installation (development build)
 
-PLC's installer requires Python 3.11+ and only the Python standard library; PLC install does not need uv or network access and does not require administrator rights. From this checkout, choose one supported target: `codex` (project `.agents/skills`) or `claude` (project `.claude/skills`). Other hosts are not yet verified. Upstream dependencies have separate requirements: for example, the locked Graphify release requires Python >=3.11.5,<3.15 and uv or pipx. That restriction applies only if you choose to install Graphify.
+PLC's installer requires Python 3.11+ and only the Python standard library; PLC install does not need uv or network access and does not require administrator rights. The PLC installer currently accepts `--host codex` (project `.agents/skills`, user `~/.agents/skills`) or `--host claude` (project `.claude/skills`, user `~/.claude/skills`). Antigravity, OpenCode and GitHub Copilot also document Agent Skills paths, but PLC has no installer aliases or activation smoke for them yet; see the [compatibility matrix](audit/COMPATIBILITY_MATRIX.md). Upstream dependencies have separate requirements: for example, the locked Graphify release requires Python >=3.11.5,<3.15 and uv or pipx. That restriction applies only if you choose to install Graphify.
 
 ```powershell
 python skills/project-lifecycle/scripts/plc.py install --host codex --scope project --root . --dry-run
