@@ -1,6 +1,6 @@
 # Verification report — v1.1.0 development snapshot
 
-Verdict: NOT READY. Latest completed cross-platform implementation/workflow baseline: `72ca657`. Current dry-run reporting changes are locally verified on Windows and pending their first cross-platform CI run. Local environment: Windows, Python 3.11.18 and 3.15.2. Independent review: NOT_RUN.
+Verdict: NOT READY. Latest completed cross-platform implementation/workflow baseline: `72ca657`. Current dry-run reporting changes are verified locally and in cross-platform CI at `506cf42`. Local environment: Windows, Python 3.11.18 and 3.15.2. Independent review: NOT_RUN.
 
 | Test ID | Command / check | Exit | Result | Limit |
 |---|---|---:|---|---|
@@ -32,3 +32,6 @@ Verdict: NOT READY. Latest completed cross-platform implementation/workflow base
 | VR-026 | `python -m unittest tests.test_installer.InstallerTest.test_dry_run_does_not_write tests.test_installer.InstallerTest.test_dry_run_reports_conflict_without_changing_existing_skill tests.test_installer.InstallerTest.test_conflicting_skill_is_preserved -v` | 0 | 3 tests passed. Red run first showed missing dependency disclosure and missing `CONFLICT` preview; green run verifies no writes and preservation of the pre-existing skill. Included in the 49-test suites. | Local Windows only; latest change awaits the cross-platform CI matrix. |
 
 The child-process test kills update after the old tree is renamed to `.backup` and before promotion; a subsequent update restores that tree and preserves `.staging` for inspection. It does not cover every interruption point or concurrent filesystem mutation. Requirement mapping is in [F001 traceability](specs/001-universal-installer/traceability.md). CI matrix passed on Windows, Linux and macOS at Python 3.11 and 3.13 for the prior code at `72ca657`; the current dry-run reporting changes passed only local Windows tests and await CI. Host smoke beyond Codex CLI read-only status mode is NOT_RUN. No release artifact or checksum exists. Current Windows test, validator, Ruff and local pip-audit outputs are saved as evidence logs; GitHub job logs are available from the linked run; prior environment/upstream probe logs are not preserved as raw artifacts.
+
+
+| VR-027 | GitHub Actions run [47233611796](https://github.com/tainguyenwork9/plc/actions/runs/47233611796), commit `506cf42` | 0 | All six Windows/Ubuntu/macOS × Python 3.11/3.13 test jobs and the security job completed successfully; each matrix job ran the 49-test suite. | Exact current commit. Does not close native agent-host activation, remaining crash/race scenarios, broader source/upstream security review or independent review. |
