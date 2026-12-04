@@ -39,6 +39,7 @@ Detailed routes, shell scopes and limitations: [compatibility matrix](docs/audit
 ## Remaining issues and technical debt
 
 - **G3 owner decision:** approve or reject architecture boundary and host scope; do not infer approval from MIT selection or prior implementation. G3 remains BLOCKED in [readiness checklist](specs/001-universal-installer/checklists/readiness.md).
+- **Process deviation:** implementation tasks are recorded as done even though G3 owner approval is still missing and the implementation plan says not to start T-001 before G3. This work must not be treated as G3-authorized or release-accepted retroactively. The owner needs to review the actual boundary/behavior and decide whether to accept the existing work, require changes, or reset scope before further implementation proceeds.
 - **Host adapters:** choose whether Antigravity/OpenCode/Copilot adapters are in v1.1.0; if yes, implement and test project/user targets, then perform native host smoke. The current installer only aliases Codex and Claude Code.
 - **Safety verification:** complete update/uninstall process-interruption matrix, concurrent filesystem race coverage and broader adversarial path review. One killed update process and selected path cases do not prove all recovery points.
 - **Security:** pinned-tool dependency audit found no known vulnerabilities, and VR-032 heuristic scan found no credential-pattern matches in tracked text files. PLC source/upstream security review, complete secret fixture/leak scan, binary/untracked coverage and external-link checks remain incomplete.
