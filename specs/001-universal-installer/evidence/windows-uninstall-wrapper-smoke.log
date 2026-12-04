@@ -1,0 +1,12 @@
+Windows uninstall wrapper smoke
+Timestamp: 2026-12-04T07:57:58+07:00
+Commit: 6236f785bd25c6509a303b14343891128d8c50bf
+OS: Windows; Python 3.15.2
+fixture install exit=0
+python valid dry-run exit=0; target_unchanged=True; preview=DRY RUN C:\Users\ntai\AppData\Local\Temp\plc-uninstall-wrapper-r654rp6q\.agents\skills\project-lifecycle; stderr=none
+python invalid-host exit=1; unsupported_message=True
+powershell valid dry-run exit=0; target_unchanged=True; preview=DRY RUN C:\Users\ntai\AppData\Local\Temp\plc-uninstall-wrapper-r654rp6q\.agents\skills\project-lifecycle; stderr=none
+powershell invalid-host exit=1; unsupported_message=True
+git-bash valid dry-run exit=0; target_unchanged=True; preview=DRY RUN C:\Users\ntai\AppData\Local\Temp\plc-uninstall-wrapper-r654rp6q\.agents\skills\project-lifecycle; stderr=none
+git-bash invalid-host exit=1; unsupported_message=True
+Expected: valid dry-runs exit 0 and preserve target; invalid host exits 1 with controlled error.

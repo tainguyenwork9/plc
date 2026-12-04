@@ -4,7 +4,7 @@ Baseline: v1.0 root commit `fce1269`. Implementation test evidence below is tied
 
 | Requirement / AC | Task | Implementation | Evidence / current verdict |
 |---|---|---|---|
-| FR-001 / AC-001 | T-006 | PowerShell/POSIX wrappers call Python core | Windows PowerShell (process-local policy bypass) and Git Bash wrapper runtime both invoked the same core; invalid-host exit 1 matched and dry-run exit 0 left isolated root empty (VR-034). Default PowerShell policy blocks direct launch. Linux/macOS runtime/exit-code propagation NOT_RUN. Partial. |
+| FR-001 / AC-001 | T-006 | PowerShell/POSIX wrappers call Python core | Windows PowerShell (process-local policy bypass) and Git Bash install/uninstall wrappers invoked the same core; invalid-host exit 1 matched and dry-runs exited 0 without changing the isolated target (VR-034/036). Default PowerShell policy blocks direct launch. Linux/macOS runtime/exit-code propagation NOT_RUN. Partial. |
 | FR-002 / AC-002 | T-002 | `installer.destination` | Unknown host and missing project root reject without writes. Windows local tests PASS. |
 | FR-003 / AC-003 | T-003 | install/update/uninstall dry-run | Preview lists proposed PLC files/actions, states external Python dependencies are none for install/update/uninstall, and reports ownership or backup conflicts without writing. All install/update/uninstall dependency and conflict-preview behavior passed exact-commit CI run [47235575612](https://github.com/tainguyenwork9/plc/actions/runs/47235575612) at `c338603` (53 tests/job). Optional upstream installers remain separate; full upstream dependency resolution is outside the PLC core. |
 | FR-004 / AC-004 | T-002 | managed inventory and conflict refusal | Existing unowned skill remains byte-identical. PASS on Windows. |
