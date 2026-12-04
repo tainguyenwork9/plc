@@ -1,0 +1,12 @@
+Malformed managed-inventory JSON root probe
+Timestamp: 2026-12-04T07:55:30+07:00
+Commit: 8f8f24b45910b68fc6a62ae6ba734a39a37dd711
+OS: Windows (Python 3.15.2)
+Fixture: replace a fresh install's .plc-install.json with [] in TemporaryDirectory
+Commands: plc doctor/update/uninstall --host codex --scope project --root <temp>
+fixture install exit=0
+doctor: exit=1; traceback=True; terminal=AttributeError: 'list' object has no attribute 'get'
+update: exit=1; traceback=True; terminal=AttributeError: 'list' object has no attribute 'get'
+uninstall: exit=1; traceback=True; terminal=AttributeError: 'list' object has no attribute 'get'
+Expected: controlled diagnostic without traceback.
+Actual: all three commands leak AttributeError traceback for list root. No repository or user files were targeted.

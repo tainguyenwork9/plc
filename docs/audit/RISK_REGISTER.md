@@ -11,5 +11,6 @@
 | R-07 | Medium | Stale graph or inferred relationship drives incorrect edits. | Record baseline, verify source edges and refresh selectively. | Open |
 | R-08 | Medium | Excessive documentation/context use reduces usability. | Canonical artifacts, selective templates and lazy playbooks. | Open |
 | R-09 | Medium | Third-party attribution in release artifact could be incomplete. | Owner selected MIT and PLC LICENSE was added; review installed upstream license/NOTICE obligations if redistribution changes. | License decision closed; attribution review open |
+| R-10 | Medium | Malformed managed inventory JSON root causes doctor/update/uninstall to emit an uncaught traceback (VR-035). | Validate the inventory root type and return a controlled error; add regression cases for each affected command. | Open |
 
 No risk is closed merely by this audit. Release readiness remains NOT READY until controls and evidence exist.
