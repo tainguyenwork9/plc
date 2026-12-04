@@ -1,6 +1,6 @@
 # F001 traceability — current development state
 
-Baseline: v1.0 root commit `fce1269`. At documentation update commit `c062746`, `main` and `origin/main` are synchronized; implementation test evidence below is tied to exact code commit `c338603` and CI run `47235575612`. Evidence summary is in [evidence](evidence/README.md) and detailed command outcomes in [verification report](../../VERIFICATION_REPORT.md). A PASS below means only the stated local behavior; it is not full AC acceptance across OSes/hosts.
+Baseline: v1.0 root commit `fce1269`. Implementation test evidence below is tied to exact code commit `c338603` and CI run `47235575612`; later commits record documentation and audit evidence. Evidence summary is in [evidence](evidence/README.md) and detailed command outcomes in [verification report](../../VERIFICATION_REPORT.md). A PASS below means only the stated local behavior; it is not full AC acceptance across OSes/hosts.
 
 | Requirement / AC | Task | Implementation | Evidence / current verdict |
 |---|---|---|---|
@@ -19,7 +19,7 @@ Baseline: v1.0 root commit `fce1269`. At documentation update commit `c062746`, 
 | NFR-001 | T-006/T-007 | no elevation/global policy mutation in core | Source review; Windows runtime evidence only. Linux/macOS NOT_RUN. Partial. |
 | NFR-002 | T-002/T-007 | canonical path, link and tree checks | Traversal and junction tests PASS on Windows. Concurrent replacement races and Linux/macOS NOT_RUN. Partial. |
 | NFR-003 | T-001/T-007 | installer has no remote download/execute path | Source review and pinned lock; local and CI pip-audit found no known issues in pinned scanner/CI tool dependency trees (VR-023/025). PLC source, upstream repositories and host plugins remain outside the package scan. Partial. |
-| NFR-004 | T-007 | no credential handling in installer | No dedicated secret fixture/leakage test; NOT_RUN. |
+| NFR-004 | T-007 | no credential handling in installer | Targeted heuristic credential-pattern scan of 93 tracked text files found no matches (VR-032). No dedicated secret fixture/leakage test or complete secret scan; partial, NOT_ACCEPTED. |
 | NFR-005 | T-008 | master skill routes to canonical spec/task and selected playbooks | Codex CLI read-only status smoke; manual review limited. Full multi-host review pending. Partial. |
 | F001-FR-013 / F001-AC-013 | T-009 | `skills/project-lifecycle/scripts/plc.py status` reads `.plc/state.json` and `.plc/integrations.json`; two unit tests cover summary, no state-file mutation and missing-state error | VR-018; local Windows temp-project test only. PASS for stated local behavior; cross-host CLI exposure NOT_RUN. |
 
