@@ -1,6 +1,6 @@
 # F001 traceability — current development state
 
-Baseline: v1.0 root commit `fce1269`. Current local code is ahead of origin; see `git log`. Evidence summary is in [evidence](evidence/README.md) and detailed command outcomes in [verification report](../../VERIFICATION_REPORT.md). A PASS below means only the stated local behavior; it is not full AC acceptance across OSes/hosts.
+Baseline: v1.0 root commit `fce1269`. At documentation update commit `c062746`, `main` and `origin/main` are synchronized; implementation test evidence below is tied to exact code commit `c338603` and CI run `47235575612`. Evidence summary is in [evidence](evidence/README.md) and detailed command outcomes in [verification report](../../VERIFICATION_REPORT.md). A PASS below means only the stated local behavior; it is not full AC acceptance across OSes/hosts.
 
 | Requirement / AC | Task | Implementation | Evidence / current verdict |
 |---|---|---|---|
