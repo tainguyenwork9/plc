@@ -20,9 +20,9 @@
 
 ## Not yet evidenced
 
-- Linux/macOS runtime or GitHub Actions results.
+- Direct interactive Linux/macOS workstation runs. GitHub Actions currently provides cross-platform CI evidence (Windows, Ubuntu and macOS × Python 3.11/3.13), but that does not prove native host activation or every environment-specific wrapper path.
 - Every update/uninstall kill point and concurrent filesystem race.
-- Dependency/security scan, secret fixture scan, external URL/link validation.
+- Broader PLC source/upstream security review and secret fixture scan. The existing pinned-tool dependency audit is recorded, but it does not cover PLC source or separately installed upstreams; external URL/link validation is also NOT_RUN.
 - Native activation for Spec Kit, Superpowers, Graphify, Unslop and Ponytail across supported hosts.
 - Codex App, Claude Code, and project handoff/resume across hosts.
 - Independent review and release artifact install/upgrade/checksum.
