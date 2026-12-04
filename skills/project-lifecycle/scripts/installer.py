@@ -163,15 +163,25 @@ def promote(stage, target):
     stage.rename(target)
 
 
+def report_dry_run_dependencies(dry_run):
+    if dry_run:
+        print("DEPENDENCIES external=none; PLC core uses Python standard library only")
+
+
+def report_dry_run_conflict(dry_run, target, error):
+    if dry_run:
+        print("DRY RUN", target)
+        print("CONFLICT", error)
+
+
 def install(root, host, scope, dry_run=False):
     target = destination(root, host, scope)
     backup = target.with_name(target.name + ".backup")
-    if dry_run:
-        print("DEPENDENCIES external=none; PLC core uses Python standard library only")
+    report_dry_run_dependencies(dry_run)
     if not target.exists() and (backup.exists() or backup.is_symlink()):
-        raise ValueError(
-            f"Previous backup exists without active installation; run update to recover: {backup}"
-        )
+        error = f"Previous backup exists without active installation; run update to recover: {backup}"
+        report_dry_run_conflict(dry_run, target, error)
+        raise ValueError(error)
     files = source_files()
     if target.exists():
         try:
@@ -179,17 +189,14 @@ def install(root, host, scope, dry_run=False):
             verify_owned(target, previous)
             verify_tree(target, previous)
         except (OSError, ValueError) as error:
-            if dry_run:
-                print("DRY RUN", target)
-                print("CONFLICT", error)
+            report_dry_run_conflict(dry_run, target, error)
             raise ValueError(f"Install conflict: {error}") from error
         if set(previous["files"]) != set(files) or any(
             previous["files"][n] != digest(data) for n, data in files.items()
         ):
-            if dry_run:
-                print("DRY RUN", target)
-                print("CONFLICT Installed version differs; use update after review")
-            raise ValueError("Installed version differs; use update after review")
+            error = "Installed version differs; use update after review"
+            report_dry_run_conflict(dry_run, target, error)
+            raise ValueError(error)
         print("ALREADY INSTALLED", target)
         return
     print(("DRY RUN" if dry_run else "INSTALL"), target, len(files), "files")
@@ -205,27 +212,49 @@ def install(root, host, scope, dry_run=False):
 def update(root, host, scope, dry_run=False):
     target = destination(root, host, scope)
     backup = target.with_name(target.name + ".backup")
+    report_dry_run_dependencies(dry_run)
     if not target.exists() and backup.exists():
         previous = load_inventory(backup)
         verify_owned(backup, previous)
         verify_tree(backup, previous)
         if dry_run:
-            raise ValueError(f"Interrupted update; backup can be restored: {backup}")
+            error = f"Interrupted update; backup can be restored: {backup}"
+            report_dry_run_conflict(dry_run, target, error)
+            raise ValueError(error)
         backup.rename(target)
         raise ValueError(
             f"Interrupted update recovered previous installation: {target}; retry after inspecting staging"
         )
-    previous = load_inventory(target)
-    verify_owned(target, previous)
-    verify_tree(target, previous)
+    try:
+        previous = load_inventory(target)
+        verify_owned(target, previous)
+        verify_tree(target, previous)
+    except (OSError, ValueError) as error:
+        report_dry_run_conflict(dry_run, target, error)
+        raise ValueError(f"Update conflict: {error}") from error
     if version_key(previous.get("version")) > version_key(VERSION):
-        raise ValueError("Downgrade refused")
+        error = "Downgrade refused"
+        report_dry_run_conflict(dry_run, target, error)
+        raise ValueError(error)
     files = source_files()
     changed = [
         name
         for name, data in files.items()
         if previous["files"].get(name) != digest(data)
     ]
+    backup_conflict = backup.exists() or backup.is_symlink()
+    if dry_run and backup_conflict:
+        error = f"Backup already exists: {backup}"
+        report_dry_run_conflict(dry_run, target, error)
+        print("BLOCKED update actions; inspect the existing backup first")
+        print("WOULD_BACKUP", target, "to", backup)
+        for name in sorted(changed):
+            print("WOULD_REPLACE", name)
+        for name in sorted(set(previous["files"]) - set(files)):
+            print("WOULD_REMOVE", name)
+        raise ValueError(error)
+    if backup_conflict:
+        raise ValueError(f"Backup already exists: {backup}")
     print(("DRY RUN" if dry_run else "UPDATE"), target, "changed:", len(changed))
     if dry_run:
         print("WOULD_BACKUP", target, "to", backup)
@@ -234,8 +263,6 @@ def update(root, host, scope, dry_run=False):
         for name in sorted(set(previous["files"]) - set(files)):
             print("WOULD_REMOVE", name)
         return
-    if backup.exists() or backup.is_symlink():
-        raise ValueError(f"Backup already exists: {backup}")
     stage = staging_path(target)
     write_package(stage, files)
     target.rename(backup)
@@ -248,10 +275,15 @@ def update(root, host, scope, dry_run=False):
 
 def uninstall(root, host, scope, dry_run=False):
     target = destination(root, host, scope)
-    inventory = load_inventory(target)
-    files = inventory["files"]
-    verify_owned(target, inventory)
-    verify_tree(target, inventory)
+    report_dry_run_dependencies(dry_run)
+    try:
+        inventory = load_inventory(target)
+        files = inventory["files"]
+        verify_owned(target, inventory)
+        verify_tree(target, inventory)
+    except (OSError, ValueError) as error:
+        report_dry_run_conflict(dry_run, target, error)
+        raise ValueError(f"Uninstall conflict: {error}") from error
     # The tree scan may take time. Refuse edits observed before destructive work.
     verify_owned(target, inventory)
     print(("DRY RUN" if dry_run else "UNINSTALL"), target)

@@ -1,9 +1,11 @@
 import json
+import io
 import subprocess
 import sys
 import tempfile
 import time
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 import importlib.util
@@ -153,10 +155,91 @@ class InstallerTest(unittest.TestCase):
         self.assertEqual(self.run_cli("install").returncode, 0)
         result = self.run_cli("uninstall", "--dry-run")
         self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn(
+            "DEPENDENCIES external=none; PLC core uses Python standard library only",
+            result.stdout,
+        )
         self.assertIn("WOULD_REMOVE SKILL.md", result.stdout)
         self.assertTrue(
             (self.root / ".agents/skills/project-lifecycle/SKILL.md").is_file()
         )
+
+    def test_update_dry_run_reports_dependencies_without_writing(self):
+        self.assertEqual(self.run_cli("install").returncode, 0)
+        target = self.root / ".agents/skills/project-lifecycle"
+        before = {
+            path.relative_to(target).as_posix(): path.read_bytes()
+            for path in target.rglob("*")
+            if path.is_file()
+        }
+        result = self.run_cli("update", "--dry-run")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn(
+            "DEPENDENCIES external=none; PLC core uses Python standard library only",
+            result.stdout,
+        )
+        after = {
+            path.relative_to(target).as_posix(): path.read_bytes()
+            for path in target.rglob("*")
+            if path.is_file()
+        }
+        self.assertEqual(after, before)
+        self.assertFalse(target.with_name("project-lifecycle.backup").exists())
+
+    def test_update_dry_run_reports_existing_backup_conflict(self):
+        spec = importlib.util.spec_from_file_location("installer_under_test", INSTALLER)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        module.install(self.root, "codex", "project")
+        target = self.root / ".agents/skills/project-lifecycle"
+        backup = target.with_name("project-lifecycle.backup")
+        backup.mkdir()
+        before = {
+            path.relative_to(target).as_posix(): path.read_bytes()
+            for path in target.rglob("*")
+            if path.is_file()
+        }
+        files = module.source_files()
+        files["SKILL.md"] += b"\nchanged"
+        output = io.StringIO()
+        with patch.object(module, "source_files", return_value=files):
+            with (
+                redirect_stdout(output),
+                self.assertRaisesRegex(ValueError, "Backup already exists"),
+            ):
+                module.update(self.root, "codex", "project", dry_run=True)
+        self.assertIn("CONFLICT", output.getvalue())
+        self.assertIn("BLOCKED", output.getvalue())
+        self.assertIn("WOULD_REPLACE SKILL.md", output.getvalue())
+        after = {
+            path.relative_to(target).as_posix(): path.read_bytes()
+            for path in target.rglob("*")
+            if path.is_file()
+        }
+        self.assertEqual(after, before)
+        self.assertEqual(list(backup.iterdir()), [])
+
+    def test_update_dry_run_reports_unmanaged_file_conflict(self):
+        self.assertEqual(self.run_cli("install").returncode, 0)
+        target = self.root / ".agents/skills/project-lifecycle"
+        private = target / "my-notes.txt"
+        private.write_text("keep")
+        result = self.run_cli("update", "--dry-run")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("CONFLICT", result.stdout)
+        self.assertEqual(private.read_text(), "keep")
+        self.assertFalse(target.with_name("project-lifecycle.backup").exists())
+
+    def test_uninstall_dry_run_reports_unmanaged_file_conflict(self):
+        self.assertEqual(self.run_cli("install").returncode, 0)
+        target = self.root / ".agents/skills/project-lifecycle"
+        private = target / "my-notes.txt"
+        private.write_text("keep")
+        result = self.run_cli("uninstall", "--dry-run")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("CONFLICT", result.stdout)
+        self.assertEqual(private.read_text(), "keep")
+        self.assertTrue((target / "SKILL.md").is_file())
 
     def test_inventory_traversal_cannot_delete_sibling(self):
         self.assertEqual(self.run_cli("install").returncode, 0)
