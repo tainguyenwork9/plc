@@ -10,8 +10,8 @@
 
 ## Evidence achieved
 
-- Windows Python 3.11.18 and 3.15.2: 48 tests, zero failures/skips (see verification report for exact runs).
-- GitHub Actions run 47231688846: Windows, Ubuntu and macOS × Python 3.11 and 3.13, 48 tests per job, zero failures/skips; expanded pip-audit security job also passed; see `VERIFICATION_REPORT.md`.
+- Windows Python 3.11.18 and 3.15.2: 49 tests, zero failures/skips (see verification report for exact runs).
+- GitHub Actions run 47231688846: previous implementation snapshot, 48 tests per Windows, Ubuntu and macOS × Python 3.11 and 3.13 job; expanded pip-audit security job passed. The current dry-run change is awaiting its cross-platform CI run; see `VERIFICATION_REPORT.md`.
 - Actual child process killed during update at backup/promotion boundary; recovery checked.
 - Windows junction, traversal, modified/unmanaged file refusal and manifest shape checks.
 - Spec Kit and Graphify installed from locked source commits into isolated uv tool directories; PLC skill co-existence checked.

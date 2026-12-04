@@ -1,6 +1,6 @@
 # Quickstart (development build)
 
-From a checkout, run `python skills/project-lifecycle/scripts/plc.py install --host codex --scope project --root <project-path> --dry-run`. Review the target and file count, then repeat without `--dry-run`. For Claude Code use `--host claude`. Run `python skills/project-lifecycle/scripts/plc.py doctor --host codex --scope project --root <project-path>`; `FILES_OK` checks copied PLC files, while upstream `NOT_VERIFIED` means no real agent smoke has been recorded.
+From a checkout, run `python skills/project-lifecycle/scripts/plc.py install --host codex --scope project --root <project-path> --dry-run`. Review the target, proposed file count, dependency summary and any ownership conflict, then repeat without `--dry-run`. For Claude Code use `--host claude`. PLC core has no external Python package dependencies; optional upstreams are installed separately. Run `python skills/project-lifecycle/scripts/plc.py doctor --host codex --scope project --root <project-path>`; `FILES_OK` checks copied PLC files, while upstream `NOT_VERIFIED` means no real agent smoke has been recorded.
 
 For an initialized PLC project, run `python skills/project-lifecycle/scripts/plc.py status --root <project-path>` to read the profile, project state, gate verdicts and integration smoke status. This command does not modify project files.
 

@@ -44,8 +44,22 @@ class InstallerTest(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(list(self.root.iterdir()), [])
         self.assertIn("DRY RUN", result.stdout)
+        self.assertIn(
+            "DEPENDENCIES external=none; PLC core uses Python standard library only",
+            result.stdout,
+        )
         self.assertIn("WOULD_CREATE SKILL.md", result.stdout)
         self.assertIn("WOULD_CREATE references/governance.md", result.stdout)
+
+    def test_dry_run_reports_conflict_without_changing_existing_skill(self):
+        skill = self.root / ".agents/skills/project-lifecycle/SKILL.md"
+        skill.parent.mkdir(parents=True)
+        skill.write_text("private skill")
+        result = self.run_cli("install", "--dry-run")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("CONFLICT", result.stdout)
+        self.assertEqual(skill.read_text(), "private skill")
+        self.assertEqual(list(skill.parent.iterdir()), [skill])
 
     def test_install_repeat_and_uninstall_preserve_other_skill(self):
         other = self.root / ".agents/skills/other/SKILL.md"

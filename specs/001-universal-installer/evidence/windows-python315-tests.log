@@ -1,8 +1,8 @@
-INSTALL C:\Users\ntai\AppData\Local\Temp\tmpqlu4apu7\.agents\skills\project-lifecycle 35 files
 ----------------------------------------------------------------------
-INSTALL C:\Users\ntai\AppData\Local\Temp\tmp36wn3aqa\.agents\skills\project-lifecycle 35 files
-UPDATE C:\Users\ntai\AppData\Local\Temp\tmp36wn3aqa\.agents\skills\project-lifecycle changed: 0
-Ran 48 tests in 10.787s
+INSTALL C:\Users\ntai\AppData\Local\Temp\tmpd74_j3o1\.agents\skills\project-lifecycle 35 files
+INSTALL C:\Users\ntai\AppData\Local\Temp\tmprvmes8vo\.agents\skills\project-lifecycle 35 files
+UPDATE C:\Users\ntai\AppData\Local\Temp\tmprvmes8vo\.agents\skills\project-lifecycle changed: 0
+Ran 49 tests in 10.976s
 
 OK
 EXIT_CODE=0

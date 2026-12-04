@@ -166,18 +166,29 @@ def promote(stage, target):
 def install(root, host, scope, dry_run=False):
     target = destination(root, host, scope)
     backup = target.with_name(target.name + ".backup")
+    if dry_run:
+        print("DEPENDENCIES external=none; PLC core uses Python standard library only")
     if not target.exists() and (backup.exists() or backup.is_symlink()):
         raise ValueError(
             f"Previous backup exists without active installation; run update to recover: {backup}"
         )
     files = source_files()
     if target.exists():
-        previous = load_inventory(target)
-        verify_owned(target, previous)
-        verify_tree(target, previous)
+        try:
+            previous = load_inventory(target)
+            verify_owned(target, previous)
+            verify_tree(target, previous)
+        except (OSError, ValueError) as error:
+            if dry_run:
+                print("DRY RUN", target)
+                print("CONFLICT", error)
+            raise ValueError(f"Install conflict: {error}") from error
         if set(previous["files"]) != set(files) or any(
             previous["files"][n] != digest(data) for n, data in files.items()
         ):
+            if dry_run:
+                print("DRY RUN", target)
+                print("CONFLICT Installed version differs; use update after review")
             raise ValueError("Installed version differs; use update after review")
         print("ALREADY INSTALLED", target)
         return

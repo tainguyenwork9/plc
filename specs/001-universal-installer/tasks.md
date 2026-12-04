@@ -4,7 +4,7 @@ This file remains the single backlog. Status reflects current local implementati
 
 - [x] F001-T-001 Manifest and immutable integration contracts — FR-009. Lock pins five revisions and records capabilities, license, install/verify route, host scope, reason, fallback and update policy. Source metadata/docs audited; only Spec Kit and Graphify CLI installs probed.
 - [x] F001-T-002 Secure target mapping and managed inventory — FR-002/004. Codex and Claude skill targets; conflict refusal, hashes, traversal/link checks. Windows tests pass.
-- [x] F001-T-003 Transactional install, dry-run and repeat install — FR-003/005/006. Staging/promotion, no-write preview, recovery after injected failure and one actual child-process kill on Windows.
+- [x] F001-T-003 Transactional install, dry-run and repeat install — FR-003/005/006. Staging/promotion, no-write preview with explicit no-external-dependency summary and conflict report, recovery after injected failure and one actual child-process kill on Windows.
 - [x] F001-T-004 Update and uninstall with preservation — FR-007/008. Backup, downgrade refusal, unmanaged/edited tree refusal, scoped deletion. Windows tests pass.
 - [x] F001-T-005 Doctor and upstream contracts — FR-009/010. Bounded CLI invocation/version probes, invalid tree/manifests and explicit NOT_VERIFIED reasons. Does not verify source provenance or host activation.
 - [x] F001-T-006 Windows wrappers and v1.0 compatibility — FR-001/011/012. Python CLI and PowerShell/POSIX wrappers exist; Windows dry-run and legacy project checks pass. Cross-platform wrapper execution pending.
