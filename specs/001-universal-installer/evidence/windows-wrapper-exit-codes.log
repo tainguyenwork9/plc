@@ -1,0 +1,142 @@
+Windows wrapper exit-code propagation check
+Timestamp: 2026-12-04 07:52:27 +07:00
+Commit: 2655ede8f49e4a0ffd8ecd615eafb0c3d983c634
+OS: Microsoft Windows NT 10.0.26300.0
+Python: Python 3.15.2
+Case: unsupported host; expected nonzero from core and wrappers
+> python skills/project-lifecycle/scripts/plc.py install --host invalid --scope project --root .
+ERROR: Unsupported host: invalid; supported: codex, claude
+exit=1
+> powershell.exe -NoProfile -ExecutionPolicy Bypass -File ./install.ps1 --host invalid --scope project --root .
+ERROR: Unsupported host: invalid; supported: codex, claude
+exit=1
+> Git Bash ./install.sh --host invalid --scope project --root .
+ERROR: Unsupported host: invalid; supported: codex, claude
+exit=1
+Result: Python=1 PowerShell=1 POSIX=1
+
+Windows wrapper dry-run and exit-code propagation check
+Timestamp: 2026-12-04 07:53:31 +07:00
+Commit: 2655ede8f49e4a0ffd8ecd615eafb0c3d983c634
+OS: Microsoft Windows NT 10.0.26300.0
+Python: Python 3.15.2
+Isolated project: C:\Users\ntai\AppData\Local\Temp\plc-wrapper-smoke-44bd95bc62c640339ec4d58f71406275
+> python core install --host codex --scope project --root <temp> --dry-run
+DEPENDENCIES external=none; PLC core uses Python standard library only
+DRY RUN C:\Users\ntai\AppData\Local\Temp\plc-wrapper-smoke-44bd95bc62c640339ec4d58f71406275\.agents\skills\project-lifecycle 35 files
+WOULD_CREATE LICENSE
+WOULD_CREATE SKILL.md
+WOULD_CREATE references/architecture.md
+WOULD_CREATE references/design.md
+WOULD_CREATE references/discovery.md
+WOULD_CREATE references/governance.md
+WOULD_CREATE references/handoff.md
+WOULD_CREATE references/implementation.md
+WOULD_CREATE references/integrations.md
+WOULD_CREATE references/maintenance.md
+WOULD_CREATE references/release.md
+WOULD_CREATE references/specification.md
+WOULD_CREATE references/upstreams.lock.json
+WOULD_CREATE references/verification.md
+WOULD_CREATE scripts/diagnostics.py
+WOULD_CREATE scripts/installer.py
+WOULD_CREATE scripts/plc.py
+WOULD_CREATE templates/adr.md
+WOULD_CREATE templates/architecture.md
+WOULD_CREATE templates/bug.md
+WOULD_CREATE templates/change-request.md
+WOULD_CREATE templates/constitution.md
+WOULD_CREATE templates/evidence.md
+WOULD_CREATE templates/feature-plan.md
+WOULD_CREATE templates/feature-spec.md
+WOULD_CREATE templates/feature-tasks.md
+WOULD_CREATE templates/gate-report.md
+WOULD_CREATE templates/handoff.md
+WOULD_CREATE templates/project-brief.md
+WOULD_CREATE templates/release.md
+WOULD_CREATE templates/risks.md
+WOULD_CREATE templates/status.md
+WOULD_CREATE templates/test-strategy.md
+WOULD_CREATE templates/traceability.md
+WOULD_CREATE templates/ux.md
+exit=0
+> install.ps1 --host codex --scope project --root <temp> --dry-run
+DEPENDENCIES external=none; PLC core uses Python standard library only
+DRY RUN C:\Users\ntai\AppData\Local\Temp\plc-wrapper-smoke-44bd95bc62c640339ec4d58f71406275\.agents\skills\project-lifecycle 35 files
+WOULD_CREATE LICENSE
+WOULD_CREATE SKILL.md
+WOULD_CREATE references/architecture.md
+WOULD_CREATE references/design.md
+WOULD_CREATE references/discovery.md
+WOULD_CREATE references/governance.md
+WOULD_CREATE references/handoff.md
+WOULD_CREATE references/implementation.md
+WOULD_CREATE references/integrations.md
+WOULD_CREATE references/maintenance.md
+WOULD_CREATE references/release.md
+WOULD_CREATE references/specification.md
+WOULD_CREATE references/upstreams.lock.json
+WOULD_CREATE references/verification.md
+WOULD_CREATE scripts/diagnostics.py
+WOULD_CREATE scripts/installer.py
+WOULD_CREATE scripts/plc.py
+WOULD_CREATE templates/adr.md
+WOULD_CREATE templates/architecture.md
+WOULD_CREATE templates/bug.md
+WOULD_CREATE templates/change-request.md
+WOULD_CREATE templates/constitution.md
+WOULD_CREATE templates/evidence.md
+WOULD_CREATE templates/feature-plan.md
+WOULD_CREATE templates/feature-spec.md
+WOULD_CREATE templates/feature-tasks.md
+WOULD_CREATE templates/gate-report.md
+WOULD_CREATE templates/handoff.md
+WOULD_CREATE templates/project-brief.md
+WOULD_CREATE templates/release.md
+WOULD_CREATE templates/risks.md
+WOULD_CREATE templates/status.md
+WOULD_CREATE templates/test-strategy.md
+WOULD_CREATE templates/traceability.md
+WOULD_CREATE templates/ux.md
+exit=0
+> install.sh --host codex --scope project --root <temp> --dry-run (Git Bash)
+DEPENDENCIES external=none; PLC core uses Python standard library only
+DRY RUN C:\Users\ntai\AppData\Local\Temp\plc-wrapper-smoke-44bd95bc62c640339ec4d58f71406275\.agents\skills\project-lifecycle 35 files
+WOULD_CREATE LICENSE
+WOULD_CREATE SKILL.md
+WOULD_CREATE references/architecture.md
+WOULD_CREATE references/design.md
+WOULD_CREATE references/discovery.md
+WOULD_CREATE references/governance.md
+WOULD_CREATE references/handoff.md
+WOULD_CREATE references/implementation.md
+WOULD_CREATE references/integrations.md
+WOULD_CREATE references/maintenance.md
+WOULD_CREATE references/release.md
+WOULD_CREATE references/specification.md
+WOULD_CREATE references/upstreams.lock.json
+WOULD_CREATE references/verification.md
+WOULD_CREATE scripts/diagnostics.py
+WOULD_CREATE scripts/installer.py
+WOULD_CREATE scripts/plc.py
+WOULD_CREATE templates/adr.md
+WOULD_CREATE templates/architecture.md
+WOULD_CREATE templates/bug.md
+WOULD_CREATE templates/change-request.md
+WOULD_CREATE templates/constitution.md
+WOULD_CREATE templates/evidence.md
+WOULD_CREATE templates/feature-plan.md
+WOULD_CREATE templates/feature-spec.md
+WOULD_CREATE templates/feature-tasks.md
+WOULD_CREATE templates/gate-report.md
+WOULD_CREATE templates/handoff.md
+WOULD_CREATE templates/project-brief.md
+WOULD_CREATE templates/release.md
+WOULD_CREATE templates/risks.md
+WOULD_CREATE templates/status.md
+WOULD_CREATE templates/test-strategy.md
+WOULD_CREATE templates/traceability.md
+WOULD_CREATE templates/ux.md
+exit=0
+Project entries after dry-runs: 0 (expected 0)
+Result: Python=0 PowerShell=0 POSIX=0

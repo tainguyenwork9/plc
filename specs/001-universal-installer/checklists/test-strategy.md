@@ -16,6 +16,7 @@
 - Windows junction, traversal, modified/unmanaged file refusal and manifest shape checks.
 - Spec Kit and Graphify installed from locked source commits into isolated uv tool directories; PLC skill co-existence checked.
 - One read-only PLC status-mode Codex CLI smoke.
+- Windows PowerShell and Git Bash install wrappers invoked the shared core: exit code 1 propagated for unsupported host, and dry-run exit 0 created no project files (VR-034). Linux/macOS wrapper runtime remains NOT_RUN.
 - Ruff 0.14.6 lint/format and repository Markdown/template/lock checks pass locally.
 
 ## Not yet evidenced
